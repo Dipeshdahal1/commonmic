@@ -1,0 +1,77 @@
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
+    <img src="assets/banner-light.png" alt="CommonMic logo with sound waves turning into clear lines of text" width="100%">
+  </picture>
+
+  <h1>CommonMic</h1>
+  <p><strong>Speak your language, write like a native</strong></p>
+  <p>Write English for friends, school, and work.</p>
+  <p>
+    <a href="../../releases/latest"><strong>Download for Chrome (zip)</strong></a>
+    · <a href="#install">Install</a>
+    · <a href="#where-your-words-go">Privacy</a>
+  </p>
+</div>
+
+Speak your language and get an English draft in Google Docs, email, and most text boxes. Free, for Chrome 123 or newer on a computer.
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Moving demo: speak Spanish, Mandarin or Hindi, and get a clear English message" width="760">
+</p>
+<p align="center"><em>Speak, check the English, press Enter.</em></p>
+
+| Language | You say | You get |
+| --- | --- | --- |
+| Spanish | Hola profesor, perdón por llegar tarde a clase hoy. El bus tuvo un retraso y no pude avisar antes. | Professor, sorry I was late to class today. The bus was delayed and I couldn't let you know beforehand. |
+| Mandarin (beta) | 嗨，你今晚有空吗？要不要一起吃晚饭，顺便聊聊周末的作业？ | Hey, are you free tonight? Want to have dinner together and talk about the weekend homework while we're at it? |
+| Hindi (beta) | नमस्ते टीम, आज की रिपोर्ट थोड़ी लेट होगी। मैं डेटा चेक कर रहा हूँ, शाम तक भेज दूँगा। | Hi team, today's report will be a bit late. I'm checking the data and I'll send it by this evening. |
+
+## What it does
+
+- **Check first.** Fix anything in the draft. By default, nothing goes in until you press `Enter`. `Esc` cancels.
+- **5 free uses a day.** No account. Add your own Anthropic API key if you need more.
+- **Languages.** Spanish, Mandarin (beta), Hindi (beta), and plain English dictation.
+
+## Screenshots
+
+| Email to a professor (Spanish) | Text to a friend (Mandarin, beta) |
+| --- | --- |
+| <img src="assets/screenshot-1-spanish.png" alt="CommonMic turning spoken Spanish into an email to a professor" width="100%"> | <img src="assets/screenshot-2-mandarin.png" alt="CommonMic turning spoken Mandarin (beta) into a text to a friend" width="100%"> |
+| **Email to a team (Hindi, beta)** | **Popup while listening** |
+| <img src="assets/screenshot-3-hindi.png" alt="CommonMic turning spoken Hindi (beta) into an email to a team" width="100%"> | <img src="assets/screenshot-4-popup.png" alt="CommonMic extension popup listening to your voice" width="100%"> |
+
+## How it works
+
+<p align="center">
+  <img src="assets/how-it-works.svg" alt="Diagram: voice goes from Chrome to Google to become text, then through CommonMic's server to Claude (or straight to Anthropic with your own key), English comes back for you to check, then it goes into your text box" width="100%">
+</p>
+
+Chrome sends your voice to Google to turn it into text. Claude writes the English. You check it before it goes in.
+
+## Install
+
+1. [Download the zip](../../releases/latest) and unzip it.
+2. Keep the `commonmic` folder somewhere permanent, like Documents.
+3. Open `chrome://extensions` and turn on **Developer mode** (top right).
+4. Click **Load unpacked** and pick the `commonmic` folder.
+5. Follow the welcome steps and allow the microphone.
+
+**Use it:** Click a text box. Press `Alt+Shift+V`, talk, press again. `Enter` inserts. `Esc` cancels. Or click the icon's round button.
+
+## Where your words go
+
+CommonMic asks before it sends anything, and it only listens after you start. Chrome sends your voice to Google to turn it into text. That text, plus any names or terms you saved, goes through CommonMic's server to Anthropic's Claude. With your own key, it goes straight to Anthropic. The server doesn't save your words. To count free uses, it keeps a random install number and your IP address, both scrambled.
+
+<details>
+<summary>Good to know &amp; license</summary>
+
+- It doesn't update by itself. Download the new zip when there is one. A Chrome store version is coming.
+- Keep the folder. Deleting it stops CommonMic.
+- Doesn't work on Chrome's own pages.
+- Free uses can run out for everyone. They come back next month.
+- **License:** GPL-3.0 ([LICENSE](LICENSE)). Includes parts of Dictum and Anthropic's library (both MIT) and Figtree (SIL Open Font License). Licenses are in the folder.
+
+</details>
+
+Privacy policy: https://commonmic.commonmic.workers.dev/privacy · Report a problem: [open an issue](../../issues) or email commonmic.dev@gmail.com

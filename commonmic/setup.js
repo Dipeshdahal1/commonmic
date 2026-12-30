@@ -1,0 +1,52 @@
+// The setup page. Everything is saved in this browser as you change it.
+const el = (id) => document.getElementById(id);
+
+VoiceWords.speakPage(document, "en");
+VoiceWords.followTheme(document.documentElement);
+for (const part of document.querySelectorAll(".free")) part.hidden = !FREE_SERVER;
+for (const part of document.querySelectorAll(".own")) part.hidden = Boolean(FREE_SERVER);
+
+async function load() {
+  const saved = await chrome.storage.local.get(["apiKey", "useAI", "checkFirst", "lang", "ui", "english", "dictionary", "spending", "theme"]);
+  showTheme(saved.theme);
+  const { lang, ui } = withDefaults(saved);
+  el("key").value = saved.apiKey || "";
+  el("use-ai").checked = saved.useAI ?? true;
+  el("check-first").checked = saved.checkFirst ?? true;
+  for (const [code, { name }] of Object.entries(LANGUAGES)) el("lang").add(new Option(withBeta(name, code), code, false, code === lang));
+  for (const id of READY) el("ui").add(new Option(VoiceWords.SPOKEN[id].own, id, false, id === ui));
+  el("dictionary").value = saved.dictionary || "";
+  showSpending(saved.spending);
+  const command = (await chrome.commands.getAll()).find(({ name }) => name === "start-or-finish");
+  VoiceWords.drawKeys(el("keys"), command?.shortcut, "en");
+}
+
+function showTheme(theme = "system") {
+  for (const button of document.querySelectorAll("[data-theme]")) button.ariaPressed = String(button.dataset.theme === theme);
+}
+
+function showSpending(spending) {
+  if (spending) el("spending").textContent = `${spending.cleanups} AI uses so far, about $${spending.dollars.toFixed(4)} in total.`;
+}
+
+async function save(values) {
+  await chrome.storage.local.set(values);
+  el("saved").textContent = "Saved.";
+}
+
+for (const button of document.querySelectorAll("[data-theme]")) button.onclick = () => save({ theme: button.dataset.theme });
+el("show-key").onclick = () => {
+  const hidden = el("key").type === "password";
+  el("key").type = hidden ? "text" : "password";
+  el("show-key").textContent = hidden ? "Hide" : "Show";
+  el("show-key").ariaPressed = String(hidden);
+};
+el("key").oninput = () => save({ apiKey: el("key").value.trim() });
+el("use-ai").onchange = () => save({ useAI: el("use-ai").checked });
+el("check-first").onchange = () => save({ checkFirst: el("check-first").checked });
+el("lang").onchange = () => save({ lang: el("lang").value, ...(spokenOf(el("lang").value) === "en" && { english: el("lang").value }) });
+el("ui").onchange = () => save({ ui: el("ui").value });
+el("welcome").onclick = () => chrome.tabs.create({ url: "welcome.html" });
+el("dictionary").oninput = () => save({ dictionary: el("dictionary").value });
+chrome.storage.onChanged.addListener((changes) => { if (changes.spending) showSpending(changes.spending.newValue); if (changes.theme) showTheme(changes.theme.newValue); });
+load();

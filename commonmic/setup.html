@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-say="settingsTitle"></title>
+<link rel="stylesheet" href="look.css">
+<style>
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var(--font); }
+  main { max-width: 680px; margin: 0 auto; padding: 28px 16px 56px; display: grid; gap: 20px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .mark { width: 34px; height: 34px; }
+  .brand { gap: 10px; }
+  h1 { margin: 0; font-size: 24px; line-height: 1.2; letter-spacing: -.02em; }
+  h2 { margin: 0; font-size: 18px; }
+  p, dl { margin: 0; }
+  .soft { color: var(--soft); font-size: 15px; }
+  section { padding: 22px; display: grid; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+  label { font-weight: 700; font-size: 15px; }
+  .row { display: flex; gap: 8px; }
+  input[type=password], input[type=text], select, textarea { width: 100%; min-height: 46px; padding: 10px 14px; background: var(--card); border: 1.5px solid var(--edge); border-radius: 12px; }
+  textarea { min-height: 110px; resize: vertical; }
+  a { color: var(--main); }
+  dl { display: grid; gap: 4px; }
+  dl div { display: flex; flex-wrap: wrap; gap: 0 12px; }
+  dt { font-weight: 600; }
+  dd { margin: 0; color: var(--soft); }
+  .result:empty { display: none; }
+  #saved { min-height: 1.5em; display: block; color: var(--main); font-weight: 600; }
+  /* On and off switches */
+  .switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 16px; cursor: pointer; }
+  .switch input { appearance: none; flex-shrink: 0; width: 52px; height: 30px; margin: 0; padding: 2.5px; border: 1.5px solid var(--edge); border-radius: 99px; background: var(--subtle); cursor: pointer; transition: background-color .12s; }
+  .switch input::before { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); transition: transform .12s; }
+  .switch input:checked { background: var(--main); border-color: var(--main-edge); }
+  .switch input:checked::before { transform: translateX(22px); background: var(--on-main); }
+  /* Day, night or the computer's choice */
+  .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .themes button { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--edge); border-radius: 13px; background: var(--subtle); font-weight: 700; font-size: 15px; }
+  .themes button:hover { background: var(--main-tint); }
+  .themes [aria-pressed=true], .themes [aria-pressed=true]:hover { background: var(--main); color: var(--on-main); border-color: var(--main-edge); box-shadow: inset 0 1.5px 0 var(--main-shine), 0 2px 0 var(--main-edge); }
+  @media (prefers-reduced-motion: reduce) { .switch input, .switch input::before { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header><span class="brand"><span class="mark"></span><h1><span data-say="name"></span> settings</h1></span>
+    <button class="quiet" id="welcome">Show the welcome steps again</button></header>
+  <p class="soft">Click in any text box, press <span class="keys" id="keys"></span>, talk, and press it again.</p>
+
+  <section>
+    <h2>Day or night</h2>
+    <div class="themes" role="group" aria-label="Day or night"><button data-theme="light"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>Day</button><button data-theme="dark"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Night</button><button data-theme="system"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Same as computer</button></div>
+  </section>
+
+  <section>
+    <h2>Where your words go</h2>
+    <p>While you talk, Chrome sends your voice to Google to turn it into text. That text, plus your word list below, then goes to Anthropic's Claude to be translated or cleaned up. <span class="own"><span data-say="name"></span> has no server of its own and only listens after you start it.</span><span class="free" hidden>Unless you add your own key, it passes through <span data-say="name"></span>'s server on the way. The server counts your free cleanups with a random number and never saves your words. <span data-say="name"></span> only listens after you start it.</span></p>
+  </section>
+
+  <section>
+    <h2>AI translation and cleanup</h2>
+    <p class="free" hidden>You get 5 free AI uses a day. After that, English gets basic cleanup and other languages can’t be translated until midnight Eastern time. If everyone together uses up the month's free amount, that lasts until next month.</p>
+    <p class="soft">The AI translates, and fixes "no wait" corrections, false starts and grammar. <span class="own">Without it, English gets basic cleanup and other languages can’t be translated. Create</span><span class="free" hidden>Want no daily limit? Pay for your own use: create</span> a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noreferrer">platform.claude.com</a>. It's saved only in this browser.</p>
+    <label for="key">Claude API key<span class="free" hidden> (optional)</span></label>
+    <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><button class="quiet" id="show-key" aria-pressed="false">Show</button></div>
+    <label class="switch">Use AI<input id="use-ai" type="checkbox" role="switch"></label>
+    <p class="result soft" id="spending"></p>
+  </section>
+
+  <section>
+    <h2>Check before it goes in</h2>
+    <label class="switch">Show me the clean text first, so I can fix it<input id="check-first" type="checkbox" role="switch"></label>
+    <p class="soft">Enter puts it in, Shift+Enter adds a line, and Esc throws it away. Turn this off to have your text go straight in.</p>
+  </section>
+
+  <section>
+    <h2>Your words</h2>
+    <label for="lang">Language you speak</label>
+    <select id="lang"></select>
+    <label for="ui">Language of the popup and box</label>
+    <select id="ui"></select>
+    <label for="dictionary">Names and terms to spell right</label>
+    <textarea id="dictionary" spellcheck="false" placeholder="Priya&#10;eigenvalue = icon value, eye gun value"></textarea>
+    <p class="soft">One per line. After an equals sign, add what it gets misheard as.</p>
+  </section>
+
+  <section>
+    <h2>Things you can say in English</h2>
+    <dl>
+      <div><dt>“new paragraph”</dt><dd>leaves an empty line</dd></div>
+      <div><dt>“new paragraph indent”</dt><dd>indents, like an essay</dd></div>
+      <div><dt>“new line”</dt><dd>goes to the next line</dd></div>
+    </dl>
+    <p class="soft">Say “indent” first to indent your opening paragraph.</p>
+  </section>
+
+  <p class="result soft" id="saved" role="status"></p>
+</main>
+<script src="words.js"></script>
+<script src="languages.js"></script>
+<script src="server.js"></script>
+<script src="setup.js"></script>
+</body>
+</html>

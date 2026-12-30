@@ -1,0 +1,61 @@
+/* The look: warm indigo, with terracotta while it listens. Designed by Gemini. Every color, size and shared part lives here.
+   Load it in the popup, welcome and settings pages, and inside the box's shadow root.
+   light-dark(day, night) picks a color. words.js sets which one, or leaves it to the computer. */
+@font-face { font-family: Figtree; src: url(fonts/figtree-latin-wght-normal.woff2) format("woff2"); font-weight: 300 900; unicode-range: U+0000-00FF, U+0131, U+2000-206F, U+20AC, U+2122; }
+@font-face { font-family: Figtree; src: url(fonts/figtree-latin-ext-wght-normal.woff2) format("woff2"); font-weight: 300 900; unicode-range: U+0100-02BA; }
+:root, :host {
+  color-scheme: light dark;
+  --page: light-dark(#f7f5f0, #14151b); --card: light-dark(#fffefb, #1c1e26); --subtle: light-dark(#f0eee8, #252833);
+  --line: light-dark(#e2ded5, #333744); --edge: light-dark(#8a8780, #7a7f90);
+  --ink: light-dark(#1f2433, #e8e7e3); --soft: light-dark(#565b6b, #a9acb8);
+  --main: light-dark(#3f4fa8, #a3aef2); --main-hover: light-dark(#36448f, #b6bff5); --main-edge: light-dark(#2b3675, #6f7bc4); --main-shine: light-dark(#6b7acb, #cdd3fa); --main-tint: light-dark(#eceef9, #272b45);
+  --live: light-dark(#a8472f, #f0a184); --live-hover: light-dark(#963e28, #f4b198); --live-edge: light-dark(#7c3220, #b5705a); --live-shine: light-dark(#c9705a, #f8c6b3); --live-tint: light-dark(#fbede7, #3a2622);
+  --on-main: light-dark(#ffffff, #151833); --error: light-dark(#b42318, #ff8f85);
+  --shadow: 0 8px 24px light-dark(rgb(31 36 51 / .10), transparent);
+  --font: Figtree, "Segoe UI", system-ui, "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Nirmala UI", "Noto Sans Devanagari", sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:lang(zh), :lang(hi) { line-height: 1.65; }
+button, select, textarea, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
+
+/* Buttons sit on a small edge and sink into it when pressed. */
+.button, .quiet { min-height: 46px; padding: 10px 18px; border: 0; border-radius: 13px; font-weight: 700; font-size: 16px; line-height: 1.3; transition: transform .1s, box-shadow .1s, background-color .1s; }
+.button { background: var(--main); color: var(--on-main); box-shadow: inset 0 1.5px 0 var(--main-shine), 0 2px 0 var(--main-edge); }
+.button:hover { background: var(--main-hover); transform: translateY(-1px); box-shadow: inset 0 1.5px 0 var(--main-shine), 0 3px 0 var(--main-edge); }
+.button:active { transform: translateY(2px) scale(.98); box-shadow: inset 0 1px 0 var(--main-shine), 0 0 0 var(--main-edge); }
+.button.on { background: var(--live); box-shadow: inset 0 1.5px 0 var(--live-shine), 0 2px 0 var(--live-edge); }
+.button.on:hover { background: var(--live-hover); }
+.button.on:active { box-shadow: inset 0 1px 0 var(--live-shine), 0 0 0 var(--live-edge); }
+.quiet { background: var(--card); border: 1px solid var(--edge); box-shadow: 0 2px 0 var(--line); }
+.quiet:hover { background: var(--subtle); transform: translateY(-1px); }
+.quiet:active { transform: translateY(2px) scale(.98); box-shadow: none; }
+.link { min-height: 44px; padding: 0; border: 0; background: none; color: var(--soft); font-weight: 600; }
+.link:hover { color: var(--ink); text-decoration: underline; }
+.icon { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 11px; background: none; color: var(--soft); display: grid; place-items: center; }
+.icon:hover { background: var(--subtle); color: var(--ink); }
+
+/* The round microphone button */
+.talk { width: 132px; height: 132px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--on-main); background: linear-gradient(rgb(255 255 255 / .18), rgb(255 255 255 / .03) 34%, transparent 60%) var(--main); box-shadow: inset 0 2px 0 var(--main-shine), 0 4px 0 var(--main-edge), 0 10px 20px light-dark(rgb(43 54 117 / .2), transparent); transition: transform .1s, box-shadow .1s, background-color .1s; }
+.talk:hover { background-color: var(--main-hover); transform: translateY(-1px); box-shadow: inset 0 2px 0 var(--main-shine), 0 5px 0 var(--main-edge), 0 10px 20px light-dark(rgb(43 54 117 / .2), transparent); }
+.talk:active { transform: translateY(4px) scale(.98); box-shadow: inset 0 1px 0 var(--main-shine), 0 0 0 var(--main-edge); }
+.talk.on { background-color: var(--live); box-shadow: inset 0 2px 0 var(--live-shine), 0 4px 0 var(--live-edge), 0 10px 20px light-dark(rgb(124 50 32 / .22), transparent); }
+.talk.on:hover { background-color: var(--live-hover); }
+.talk.on:active { box-shadow: inset 0 1px 0 var(--live-shine), 0 0 0 var(--live-edge); }
+.talk:focus-visible { outline-offset: 7px; }
+.talk svg { display: block; }
+
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+/* The logo, by Gemini. This one line shows it in the popup, box, welcome and settings pages. The toolbar icon is in icons/. */
+.mark { width: 28px; height: 28px; flex-shrink: 0; background: url(data:image/png;base64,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) center / contain no-repeat; }
+.keys { display: inline-flex; gap: 4px; }
+kbd { font: 600 12px/1.5 var(--font); padding: 2px 6px; border-radius: 6px; background: var(--subtle); color: var(--ink); border: 1px solid var(--line); }
+.beta { flex-shrink: 0; padding: 2px 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--subtle); color: var(--soft); font: 700 11px/1.5 var(--font); }
+
+/* Voice bars. Set --level from 0 (silent) to 1 (loud) on .bars, about 10 times a second. Nothing else moves while you talk. */
+.bars { --level: 0; display: flex; gap: 5px; align-items: center; justify-content: center; height: 24px; color: var(--live); flex-shrink: 0; }
+.bars i { width: 4px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(calc(.2 + .8 * var(--level) * var(--h))); transition: transform .12s linear; }
+@media (prefers-reduced-motion: reduce) { .bars i, .button, .quiet, .talk { transition: none; } .button, .quiet, .talk { transform: none !important; } }

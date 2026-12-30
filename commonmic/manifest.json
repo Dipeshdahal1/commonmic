@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "short_name": "CommonMic",
+  "default_locale": "en",
+  "version": "0.6.0",
+  "description": "__MSG_summary__",
+  "minimum_chrome_version": "123",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage",
+    "offscreen"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "start-or-finish": {
+      "description": "Start or finish talking",
+      "suggested_key": {
+        "default": "Alt+Shift+V"
+      }
+    }
+  },
+  "options_page": "setup.html",
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvrYw540tBMWwS1AxJBJPsbJXs5VLuZJS6/3IKf4PiDjEs/Ra/JzOT8lLrHytgKrZ1wO1PE/pKYmkiubsMB1N+zyFUgeKRmw+yX0SxfO956m0BBlbyFtWEB31/NtA3oedndYP/IZEjcG9QvM+5GzLenMubVPe2z8v6uA0dF04/KMoR4imhYfrodsWHWJTTKK3NMiKdTYkmyzHisG/DEx35f/MakV+KcuJKXkOslX94rpFTxhuX54PhkT3vVdxgG2sJgLSvL4OpQIscq9n2svLV5AQwo2Aa86Xjj9D0vm4E9z5WXcg+3N/x8Jnhpo1y3WMruzZQIzfE3u2I5RQJAqMAQIDAQAB"
+}

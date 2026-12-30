@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-say="welcome"></title>
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="welcome.css">
+</head>
+<!-- States: language, agree, mic, mic-blocked, no-mic, try, try-listening, try-working, try-done, try-failed -->
+<body data-state="language">
+  <header><span class="brand"><span class="mark"></span><span data-say="name"></span></span>
+    <label><span data-say="setupIn"></span><select id="setup-language"></select></label>
+    <button class="quiet" id="theme" data-say-label="dayNight"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button></header>
+  <main>
+    <!-- Not buttons, so nobody can jump past "I agree". -->
+    <ol class="steps"><li data-say="stepLanguage"></li><li data-say="stepData"></li><li data-say="stepMic"></li><li data-say="stepTry"></li></ol>
+    <div class="step" data-when="language">
+      <h1 data-say="pitch"></h1>
+      <p data-say="intro"></p>
+      <p data-say="whichLanguage"></p>
+      <div class="languages" id="languages"></div>
+    </div>
+    <div class="step" data-when="agree" hidden>
+      <h1 data-say="agreeTitle"></h1>
+      <ul class="facts"><li><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span data-say="privacy"></span></li><li><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"/></svg><span id="privacy-more"></span></li><li><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-say="agreeList"></span></li><li><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span data-say="agreeNothing"></span></li></ul>
+    </div>
+    <div class="step" data-when="mic mic-blocked no-mic" hidden>
+      <h1 data-say="micTitle"></h1>
+      <p data-say="micText"></p>
+      <p class="problem" role="alert" data-when="mic-blocked" data-say="micBlocked" hidden></p>
+      <p class="problem" role="alert" data-when="no-mic" data-say="noMic" hidden></p>
+    </div>
+    <div class="step try" data-when="try try-listening try-working try-done try-failed" hidden>
+      <h1 data-say="tryTitle"></h1>
+      <div><p data-say="trySay"></p><p class="sample" id="sample"></p></div>
+      <button class="talk" id="start" data-when="try try-failed" data-say-label="startTalking"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button>
+      <button class="talk on" id="stop" data-when="try-listening" data-say-label="stopTalking" hidden><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor" stroke="none"/></svg></button>
+      <div class="bars" id="bars" data-when="try-listening" aria-hidden="true" hidden></div>
+      <strong data-when="try try-failed" data-say="startTalking" aria-hidden="true"></strong>
+      <strong class="live" data-when="try-listening" data-say="stopTalking" aria-hidden="true" hidden></strong>
+      <p class="result" data-when="try-working" id="working" role="status" hidden></p>
+      <p class="result" data-when="try-done" id="result" role="status" hidden></p>
+      <p class="small" data-when="try-done" id="try-note" hidden></p>
+      <p class="problem" data-when="try-failed" id="try-problem" role="alert" hidden></p>
+      <p data-when="try-done" hidden><span data-say="tryDone"></span> <span class="keys" id="keys"></span></p>
+    </div>
+    <footer><button class="quiet" id="back" data-when="agree mic mic-blocked no-mic try try-done try-failed" data-say="back" hidden></button>
+      <button class="button" id="next" data-when="language" data-say="next"></button>
+      <button class="button" id="agree" data-when="agree" data-say="agree" hidden></button>
+      <button class="button" id="allow" data-when="mic mic-blocked no-mic" data-say="allow" hidden></button>
+      <button class="button" id="finish" data-when="try-done" data-say="finish" hidden></button></footer>
+  </main>
+  <script src="words.js"></script>
+  <script src="languages.js"></script>
+  <script src="server.js"></script>
+  <script src="welcome.js"></script>
+</body>
+</html>

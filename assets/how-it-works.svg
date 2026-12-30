@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 356" width="920" height="356" role="img" aria-label="How CommonMic works: voice goes from Chrome to Google to become text, then through CommonMic's server to Claude (or straight to Anthropic with your own API key). Clear English comes back, you check it, and press Enter to insert it in your text box.">
+  <defs>
+    <marker id="arrow-terra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#A8472F"/>
+    </marker>
+    <marker id="arrow-quiet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#565B6B"/>
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3F4FA8"/>
+    </marker>
+  </defs>
+
+  <!-- Outer card (keeps contrast on both light and dark GitHub themes) -->
+  <rect x="8" y="8" width="904" height="340" rx="20" fill="#F7F5F0" stroke="#DFDAD0" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="37" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" font-weight="700" fill="#1F2433">How your words travel</text>
+  <text x="882" y="37" text-anchor="end" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#565B6B">Listens only after you start</text>
+
+  <!-- Own API key bypass path (Google -> Claude, skipping CommonMic server) -->
+  <path d="M 346 100 L 346 72 Q 346 64 354 64 L 790 64 Q 798 64 798 72 L 798 96" fill="none" stroke="#565B6B" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#arrow-quiet)"/>
+  <rect x="466" y="53" width="212" height="22" rx="11" fill="#ECEEF9" stroke="#C7CCF0" stroke-width="1"/>
+  <text x="572" y="68" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="600" fill="#3F4FA8">Own key: straight to Anthropic</text>
+
+  <!-- Step 1: Chrome -->
+  <rect x="36" y="100" width="168" height="82" rx="14" fill="#FFFEFB" stroke="#A8472F" stroke-width="1.8"/>
+  <rect x="60" y="108" width="120" height="4" rx="2" fill="#A8472F"/>
+  <text x="120" y="133" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2433">1. Chrome</text>
+  <text x="120" y="152" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#565B6B">You speak in</text>
+  <text x="120" y="168" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#565B6B">your language</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="204" y1="141" x2="258" y2="141" stroke="#A8472F" stroke-width="2" marker-end="url(#arrow-terra)"/>
+  <text x="231" y="133" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="600" fill="#A8472F">voice</text>
+
+  <!-- Step 2: Google -->
+  <rect x="262" y="100" width="168" height="82" rx="14" fill="#FFFEFB" stroke="#D5D2CA" stroke-width="1.5"/>
+  <rect x="286" y="108" width="120" height="4" rx="2" fill="#565B6B"/>
+  <text x="346" y="133" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2433">2. Google</text>
+  <text x="346" y="152" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#565B6B">Turns voice</text>
+  <text x="346" y="168" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#565B6B">into text</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="430" y1="141" x2="484" y2="141" stroke="#565B6B" stroke-width="2" marker-end="url(#arrow-quiet)"/>
+  <text x="457" y="133" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="600" fill="#565B6B">text</text>
+  <text x="457" y="157" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="10" fill="#565B6B">+ terms</text>
+
+  <!-- Step 3: CommonMic server -->
+  <rect x="488" y="100" width="168" height="82" rx="14" fill="#ECEEF9" stroke="#B7BEE8" stroke-width="1.5"/>
+  <rect x="512" y="108" width="120" height="4" rx="2" fill="#3F4FA8"/>
+  <text x="572" y="133" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2433">3. CommonMic</text>
+  <text x="572" y="152" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#565B6B">Server passes text</text>
+  <text x="572" y="168" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" fill="#565B6B">(doesn't save words)</text>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="656" y1="141" x2="710" y2="141" stroke="#565B6B" stroke-width="2" marker-end="url(#arrow-quiet)"/>
+  <text x="683" y="133" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="600" fill="#565B6B">text</text>
+
+  <!-- Step 4: Claude -->
+  <rect x="714" y="100" width="168" height="82" rx="14" fill="#FFFEFB" stroke="#3F4FA8" stroke-width="2"/>
+  <rect x="738" y="108" width="120" height="4" rx="2" fill="#3F4FA8"/>
+  <text x="798" y="133" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2433">4. Claude</text>
+  <text x="798" y="152" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#565B6B">Writes clear</text>
+  <text x="798" y="168" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#565B6B">English</text>
+
+  <!-- Return arrow (Claude -> You check) -->
+  <path d="M 798 182 L 798 198 Q 798 206 790 206 L 287 206 Q 279 206 279 214 L 279 236" fill="none" stroke="#3F4FA8" stroke-width="2" marker-end="url(#arrow-indigo)"/>
+  <rect x="454" y="194" width="168" height="24" rx="12" fill="#ECEEF9" stroke="#C7CCF0" stroke-width="1"/>
+  <text x="538" y="210" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="600" fill="#3F4FA8">English comes back</text>
+
+  <!-- Step 5: You check -->
+  <rect x="159" y="240" width="240" height="80" rx="14" fill="#FFFEFB" stroke="#D5D2CA" stroke-width="1.5"/>
+  <rect x="199" y="248" width="160" height="4" rx="2" fill="#565B6B"/>
+  <text x="279" y="275" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2433">5. You check</text>
+  <text x="279" y="297" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#565B6B">Read it first. Esc cancels.</text>
+
+  <!-- Arrow 5 -> 6 -->
+  <line x1="399" y1="280" x2="515" y2="280" stroke="#3F4FA8" stroke-width="2" marker-end="url(#arrow-indigo)"/>
+  <text x="457" y="271" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="11" font-weight="600" fill="#3F4FA8">press Enter</text>
+
+  <!-- Step 6: Text box -->
+  <rect x="519" y="240" width="240" height="80" rx="14" fill="#FFFEFB" stroke="#3F4FA8" stroke-width="2"/>
+  <rect x="559" y="248" width="160" height="4" rx="2" fill="#3F4FA8"/>
+  <text x="639" y="275" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" font-weight="700" fill="#1F2433">6. Text box</text>
+  <text x="639" y="297" text-anchor="middle" font-family="Figtree, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-size="12" fill="#565B6B">Clear English is inserted</text>
+</svg>

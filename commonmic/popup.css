@@ -1,0 +1,28 @@
+body { margin: 0; width: 360px; min-height: 540px; display: flex; flex-direction: column; background: var(--card); color: var(--ink); font: 16px/1.5 var(--font); }
+header { display: flex; align-items: center; gap: 4px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+header .brand { flex: 1; font-size: 17px; }
+.speak { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 14px 16px 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--subtle); color: var(--soft); font-size: 15px; font-weight: 600; }
+.speak select { flex: 1; min-width: 0; max-width: 215px; height: 40px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 10px; background: var(--card); color: var(--ink); }
+main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 16px; text-align: center; }
+body[data-state=working] .talk, body[data-state=cant-run] .talk { background: var(--subtle); color: var(--soft); border: 1px solid var(--edge); box-shadow: 0 2px 0 var(--edge); pointer-events: none; }
+.status { width: 100%; min-height: 84px; }
+.status strong { display: block; font-size: 18px; line-height: 1.35; }
+.status p { margin: 2px 0 0; color: var(--soft); font-size: 14px; line-height: 1.45; }
+.status .bars { margin: 6px 0; }
+body:not([data-state=listening]) .bars { color: var(--edge); opacity: .55; }
+body[data-state=listening] .status strong { color: var(--live); }
+body[data-state=working] .status strong, body[data-state=check] .status strong { color: var(--main); }
+body[data-state=need-mic] .status strong, body[data-state=cant-run] .status strong { color: var(--error); }
+main > .button { width: 100%; }
+footer { padding: 12px 16px 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; color: var(--soft); font-size: 13px; }
+footer > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 10px; }
+footer > div span { display: inline-flex; align-items: center; gap: 6px; }
+footer strong { color: var(--ink); }
+details { padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--subtle); font-size: 14px; }
+summary { display: flex; align-items: center; justify-content: space-between; min-height: 28px; color: var(--ink); font-weight: 600; cursor: pointer; list-style: none; }
+details[open] summary svg { transform: rotate(180deg); }
+ul { margin: 6px 0 2px; padding-left: 18px; line-height: 1.5; }
+/* Chrome cuts popups off at 600 px, so the button area gives way while the tips are open. */
+body:has(details[open]) main { padding-block: 10px 6px; gap: 12px; }
+body:has(details[open]) .status { min-height: 48px; }
+body:has(details[open]):not([data-state=listening]) .bars { display: none; }

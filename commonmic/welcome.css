@@ -1,0 +1,37 @@
+body { margin: 0; min-height: 100vh; padding: 28px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: var(--page); color: var(--ink); font: 16px/1.5 var(--font); }
+body > header { width: 100%; max-width: 600px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+body > header .brand { flex: 1; font-size: 18px; }
+body > header .mark { width: 32px; height: 32px; }
+body > header label { display: flex; align-items: center; gap: 8px; color: var(--soft); font-size: 14px; }
+body > header select { min-height: 44px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 12px; background: var(--card); color: var(--ink); font-weight: 600; }
+body > header .quiet { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; }
+main { width: 100%; max-width: 600px; min-height: 480px; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+.steps { margin: 0; padding: 18px 22px 16px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; list-style: none; counter-reset: step; color: var(--soft); font-size: 13px; }
+.steps li { counter-increment: step; }
+.steps li::before { content: ""; display: block; height: 5px; margin-bottom: 8px; border-radius: 3px; background: var(--line); }
+.steps li::after { content: none; }
+body[data-state=language] .steps li:nth-child(1), body[data-state=agree] .steps li:nth-child(2), body[data-state*=mic] .steps li:nth-child(3), body[data-state^=try] .steps li:nth-child(4) { color: var(--ink); font-weight: 700; }
+body[data-state=language] .steps li:nth-child(-n+1)::before, body[data-state=agree] .steps li:nth-child(-n+2)::before, body[data-state*=mic] .steps li:nth-child(-n+3)::before, body[data-state^=try] .steps li::before { background: var(--main); }
+.step { flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 26px 24px; }
+h1 { margin: 0; font-size: 28px; line-height: 1.2; letter-spacing: -.02em; white-space: pre-line; text-wrap: balance; }
+h1:lang(hi), h1:lang(zh) { letter-spacing: 0; line-height: 1.4; }
+p { margin: 0; color: var(--soft); }
+.small { font-size: 15px; }
+#try-note:empty { display: none; }
+.languages { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.languages button { min-height: 64px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; border: 1.5px solid var(--edge); border-radius: 14px; background: var(--card); color: var(--soft); font-size: 13px; line-height: 1.4; }
+.languages button b { display: block; font-size: 17px; color: var(--ink); }
+.languages button:hover { background: var(--subtle); }
+.languages button[aria-pressed=true] { background: var(--main-tint); border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); }
+.facts { margin: 0; padding: 18px 20px; display: grid; gap: 14px; list-style: none; border: 1px solid var(--line); border-radius: 16px; background: var(--subtle); }
+.facts li { display: flex; gap: 12px; }
+.facts svg { color: var(--main); }
+.try { align-items: center; text-align: center; }
+.sample { margin-top: 4px; font-size: 20px; font-weight: 700; color: var(--ink); }
+.live { color: var(--live); }
+.result { width: 100%; padding: 12px 16px; text-align: left; font-size: 18px; color: var(--ink); background: var(--main-tint); border: 1px solid var(--main-shine); border-radius: 14px; }
+.problem { width: 100%; padding: 14px 16px; color: var(--ink); background: var(--live-tint); border: 1px solid var(--live-shine); border-radius: 14px; }
+main > footer { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-height: 82px; padding: 16px 24px 20px; border-top: 1px solid var(--line); }
+#back { margin-right: auto; }
+@media (max-width: 480px) { .step { padding: 20px 18px; } .steps { padding: 14px 16px; gap: 6px; } h1 { font-size: 25px; } }
+@media (max-height: 700px) { body { padding-block: 12px; gap: 10px; } }

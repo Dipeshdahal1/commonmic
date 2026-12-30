@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title data-say="name"></title>
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<!-- States: ready, listening, working, check, need-agree, need-mic, cant-run, click-box -->
+<body data-state="ready">
+  <header><span class="brand"><span class="mark"></span><span data-say="name"></span></span>
+    <button class="icon" id="theme" data-say-label="dayNight"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    <button class="icon" id="settings" data-say-label="settings"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></header>
+  <label class="speak"><span data-say="iSpeak"></span><select id="spoken-language"></select></label>
+  <main>
+    <button class="talk" id="talk" data-when="ready working check need-agree need-mic cant-run click-box" data-say-label="startTalking"><span data-when="ready need-agree click-box"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></span><span data-when="working" hidden><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span data-when="check" hidden><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></svg></span><span data-when="need-mic cant-run" hidden><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><path d="m2 2 20 20M18.89 13.23A7.12 7.12 0 0 0 19 12v-2M5 10v2a7 7 0 0 0 12 5M15 9.34V5a3 3 0 0 0-5.68-1.33M9 9v3a3 3 0 0 0 5.12 2.12M12 19v3"/></svg></span></button>
+    <button class="talk on" id="stop" data-when="listening" data-say-label="stopTalking" hidden><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor" stroke="none"/></svg></button>
+    <div class="status" role="status">
+      <strong data-when="ready" data-say="press"></strong>
+      <strong data-when="listening" data-say="listening" hidden></strong>
+      <strong data-when="working" id="working" hidden></strong>
+      <strong data-when="check" data-say="check" hidden></strong>
+      <strong data-when="need-agree" data-say="needAgree" hidden></strong>
+      <strong data-when="need-mic" data-say="needMic" hidden></strong>
+      <strong data-when="cant-run" data-say="cantRun" hidden></strong>
+      <strong data-when="click-box" data-say="clickBox" hidden></strong>
+      <div class="bars" id="bars" data-when="ready listening working check click-box" aria-hidden="true"></div>
+      <p data-when="ready" id="promise"></p>
+      <p data-when="listening" data-say="listeningText" hidden></p>
+      <p data-when="check" data-say="checkText" hidden></p>
+      <p data-when="need-agree" data-say="needAgreeText" hidden></p>
+      <p data-when="need-mic" data-say="needMicText" hidden></p>
+      <p data-when="cant-run" data-say="cantRunText" hidden></p>
+    </div>
+    <button class="button" id="allow" data-when="need-mic" data-say="allow" hidden></button>
+    <button class="button" id="read" data-when="need-agree" data-say="next" hidden></button>
+  </main>
+  <footer>
+    <details id="tips"><summary><span data-say="tips"></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><ul><li data-say="tipParagraph"></li><li data-say="tipLine"></li><li data-say="tipIndent"></li><li data-say="tipFix"></li></ul></details>
+    <div><span><span data-say="shortcut"></span><span class="keys" id="keys"></span></span><span><span data-say="spoken"></span><strong id="spoken-count">0</strong></span></div>
+  </footer>
+  <script src="words.js"></script>
+  <script src="languages.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
