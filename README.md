@@ -59,6 +59,14 @@ Chrome sends your voice to Google to turn it into text. Claude writes the Englis
 
 **Use it:** Click a text box. Press `Alt+Shift+V`, talk, press again. `Enter` inserts. `Esc` cancels. Or click the icon's round button.
 
+## Try the test version
+
+0.7.0 is a test version. 0.6.0 stays the normal download. Your computer turns your voice into text once the language file is ready. Until then, or if it can't run, Chrome sends your voice to Google.
+
+Languages: English, Spanish, Mandarin (beta) and Hindi (beta). Problems are likely.
+
+[Get 0.7.0](../../releases/tag/v0.7.0)
+
 ## Where your words go
 
 CommonMic asks before it sends anything, and it only listens after you start. Chrome sends your voice to Google to turn it into text. That text, plus any names or terms you saved, goes through CommonMic's server to Anthropic's Claude. With your own key, it goes straight to Anthropic. The server doesn't save your words. To count free uses, it keeps a random install number and your IP address, both scrambled.
