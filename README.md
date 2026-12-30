@@ -78,7 +78,7 @@ CommonMic asks before it sends anything, and it only listens after you start. Ch
 - Keep the folder. Deleting it stops CommonMic.
 - Doesn't work on Chrome's own pages.
 - Free uses can run out for everyone. They come back next month.
-- **License:** GPL-3.0 ([LICENSE](LICENSE)). Includes parts of Dictum and Anthropic's library (both MIT) and Figtree (SIL Open Font License). Licenses are in the folder.
+- **License:** GPL-3.0 ([LICENSE](LICENSE)). Includes parts of Dictum, Anthropic's library and Silero VAD (all MIT), tinyasr (Apache-2.0) and Figtree (SIL Open Font License). Licenses are in the folder.
 
 </details>
 

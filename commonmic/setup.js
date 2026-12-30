@@ -50,3 +50,32 @@ el("welcome").onclick = () => chrome.tabs.create({ url: "welcome.html" });
 el("dictionary").oninput = () => save({ dictionary: el("dictionary").value });
 chrome.storage.onChanged.addListener((changes) => { if (changes.spending) showSpending(changes.spending.newValue); if (changes.theme) showTheme(changes.theme.newValue); });
 load();
+
+// Temporary choice of who turns speech into words.
+let looking = 0;
+let busyLooking = false;
+async function showListening() {
+  const turn = ++looking;
+  busyLooking = true;
+  const now = await chrome.runtime.sendMessage({ type: "tiny-status" }).catch(() => null) || { next: "chrome" };
+  if (turn !== looking) return;
+  busyLooking = false;
+  let line = now.next === "computer" ? "Next dictation: on this computer." : "Next dictation: Chrome's listening.";
+  if (now.next === "computer" && now.slow) line = "Next dictation: on this computer, with words showing a few at a time.";
+  if (now.done != null) line += ` Downloading the language pack: ${now.done}% done.`;
+  else if (now.missing) line += " The language pack isn't downloaded yet.";
+  else if (now.why === "slow") line += " This computer was too slow to keep up.";  el("listening-now").textContent = line;
+}
+el("listening").onchange = async () => {
+  const listening = el("listening").value;
+  if (listening === "computer") await chrome.storage.local.remove("tinySlow");
+  await save({ listening });
+  showListening();
+};
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.listening) el("listening").value = changes.listening.newValue === "chrome" ? "chrome" : "computer";
+  if (changes.listening || changes.tinySlow || changes.lang || changes.agreed) showListening();
+});
+chrome.storage.local.get("listening").then(({ listening }) => { el("listening").value = listening === "chrome" ? "chrome" : "computer"; });
+showListening();
+setInterval(() => { if (!document.hidden && !busyLooking) showListening(); }, 1000);

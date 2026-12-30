@@ -1,0 +1,5 @@
+TinyASR speech models
+
+The TinyASR models used for listening on this computer (en-es-it-pt, zh and hi-mr-ur)
+were trained mainly on YODAS v3, which is shared under CC BY 3.0.
+https://huggingface.co/datasets/espnet/yodas3
