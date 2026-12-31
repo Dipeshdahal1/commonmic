@@ -37,3 +37,51 @@ ul { margin: 6px 0 2px; padding-left: 18px; line-height: 1.5; }
 body:has(details[open]) main { padding-block: 10px 6px; gap: 12px; }
 body:has(details[open]) .status { min-height: 48px; }
 body:has(details[open]):not([data-state=listening]) .bars { display: none; }
+/* The switch at the bottom, smaller than in Settings. */
+.switch.small { font-size: 14px; color: var(--ink); }
+.switch.small input { width: 42px; height: 24px; padding: 2px; }
+.switch.small input::before { width: 17px; height: 17px; }
+.switch.small input:checked::before { transform: translateX(18px); }
+/* A smaller round button, so everything fits without scrolling. */
+.talk { width: 104px; height: 104px; }
+.talk svg { width: 36px; height: 36px; }
+main { padding-block: 10px; gap: 12px; }
+.status { min-height: 64px; }
+/* Speak and Translate */
+.tabs { display: flex; gap: 4px; margin: 10px 16px 0; padding: 4px; border: 1px solid var(--line); border-radius: 13px; background: var(--subtle); }
+.tabs button { flex: 1; min-height: 34px; padding: 4px 8px; border: 1px solid transparent; border-radius: 10px; background: none; color: var(--soft); font-size: 15px; font-weight: 600; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected=true] { background: var(--card); color: var(--ink); border-color: var(--line); box-shadow: 0 1px 0 var(--edge); }
+#speak-tab { flex: 1; display: flex; flex-direction: column; }
+#speak-tab .speak { margin-top: 10px; }
+#speak-tab .speak + .speak { margin-top: 8px; }
+#translate-tab { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 10px 16px 14px; }
+#translate-tab .speak { margin: 0; }
+#translate-tab .pick-panel ul { max-height: 168px; }
+.paste { display: flex; flex-direction: column; border: 1.5px solid var(--edge); border-radius: 13px; background: var(--card); }
+.paste:focus-within { border-color: var(--main); }
+.paste textarea { height: 122px; padding: 10px 12px; border: 0; background: none; font-size: 15px; line-height: 1.45; resize: none; outline: none; }
+.paste textarea::placeholder { color: var(--soft); }
+.paste span { padding: 0 12px 6px; color: var(--soft); font-size: 12px; text-align: end; }
+.paste span.over { color: var(--error); font-weight: 700; }
+#translate:disabled { background: var(--subtle); color: var(--soft); box-shadow: 0 2px 0 var(--line); cursor: default; transform: none; }
+#translate-note { margin: 0; padding: 8px 12px; border: 1px solid var(--live); border-radius: 12px; background: var(--live-tint); color: var(--live); font-size: 13.5px; line-height: 1.4; font-weight: 600; }
+.result { flex: 1; min-height: 96px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 13px; background: var(--card); }
+.result.done { border-color: var(--main); background: var(--main-tint); }
+.result header { justify-content: space-between; padding: 6px 8px 0 12px; border: 0; color: var(--soft); font-size: 13px; font-weight: 700; }
+.result.done header { color: var(--main); }
+.result .quiet { min-height: 32px; padding: 4px 12px; border-radius: 10px; font-size: 13px; color: var(--ink); }
+.result .quiet:disabled { color: var(--soft); background: var(--subtle); box-shadow: none; transform: none; cursor: default; }
+.result p { flex: 1 1 60px; min-height: 0; max-height: 128px; margin: 4px 0 8px; padding: 0 12px; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.45; color: var(--soft); }
+.result.done p { color: var(--ink); }
+/* Three grey lines while it's working */
+.result.busy p { margin: 8px 12px; background: repeating-linear-gradient(var(--subtle) 0 11px, transparent 11px 22px); max-height: 55px; }
+/* Room for the tabs on the Speak side: a smaller button, and before setup is done, only what setup needs. */
+header { padding-block: 8px; }
+.talk { width: 88px; height: 88px; }
+.talk svg { width: 32px; height: 32px; }
+body[data-state^=need] :is(.switch.small, #tips) { display: none; }
+body:has(#tips[open]) .status { display: none; }
+body:has(#tips[open]) .talk { width: 72px; height: 72px; }
+/* A message takes the place of the empty result. */
+#translate-note:not([hidden]) + .result { display: none; }

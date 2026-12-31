@@ -38,9 +38,9 @@ async function cleanUp(raw) {
   return { text: VoiceRules.joinBreaks(cleaned.map(({ text }) => text), breaks), why, limit, partly };
 }
 
-const chooseAI = async (apiKey, from, to) => apiKey
-  ? askClaude(new Anthropic({ apiKey, dangerouslyAllowBrowser: true, timeout: TIMEOUT_MS, maxRetries: 1 }), from, to)
-  : askFreeServer(await installNumber(), from, to);
+const chooseAI = async (apiKey, from, to, typed) => apiKey
+  ? askClaude(new Anthropic({ apiKey, dangerouslyAllowBrowser: true, timeout: TIMEOUT_MS, maxRetries: 1 }), from, to, typed)
+  : askFreeServer(await installNumber(), from, to, typed);
 
 // Sent in one go, because a sentence often only makes sense with the ones around it.
 // None of the English rules run on it. With "to", English is written in that language.
@@ -108,6 +108,45 @@ function isNotWrittenIn(reply, raw, to) {
   return wordsIn(reply).join(" ") === wordsIn(raw).join(" ");
 }
 
+// Pasted text: keep it if it could be the translation. Same text back is fine when it was already in that language.
+function isNotTextTranslation(reply, raw, to) {
+  if (!reply || reply.length > raw.length * 12 + 200) return true;
+  if ((/<\/?text>/i.test(reply) && !/<\/?text>/i.test(raw)) || (/```/.test(reply) && !raw.includes("```"))) return true;
+  if (reply === "[unclear]") return true;
+  if (to === "en") {
+    const said = raw.normalize();
+    const got = reply.normalize();
+    if ((got.match(new RegExp(OTHER_SCRIPT.source, "gu")) ?? []).some((piece) => !said.includes(piece))) return true;
+    // The same other-script text handed back is not English. A kept name from the original is fine.
+    return got === said.trim() && OTHER_SCRIPT.test(got) && !/\p{Script=Latin}/u.test(got);
+  }
+  return Boolean(SCRIPTS[to] && !SCRIPTS[to].test(reply));
+}
+
+// Paste in any language, get it in "en" or one of WRITE_IN. Same failed reasons as translate().
+async function translateText(text, to) {
+  const fail = (failed, limit) => ({ text: "", failed, limit });
+  if (!await hasAgreed()) return fail("Agree");
+  const { dictionary, useAI = true } = await chrome.storage.local.get(["dictionary", "useAI"]);
+  if (!useAI) return fail("Off");
+  const apiKey = await KeyBox.get().catch(() => null);
+  // Never send someone's words through our server just because their own key couldn't be read.
+  if (apiKey === null) return fail("Problem");
+  if (!apiKey && !FREE_SERVER) return fail("NoKey");
+  if (typeof text !== "string" || (to !== "en" && !VoicePrompt.WRITE_IN.includes(to))) return fail("Problem");
+  if (text.length > 1500) return fail("TooLong");
+  if (!text.trim()) return fail("Problem");
+  try {
+    const { text: reply = "", usage, problem, limit } = await (await chooseAI(apiKey, undefined, to, true))(text, VoiceRules.parseDictionary(dictionary));
+    if (usage) await addToSpending([usage]);
+    if (problem) return fail(problem, limit);
+    const written = reply.trim();
+    return isNotTextTranslation(written, text, to) ? fail("unclear") : { text: written };
+  } catch (error) {
+    return fail(reasonFor(error));
+  }
+}
+
 async function cleanPiece(ask, piece, entries) {
   const basic = (why, usage, limit) => ({ text: VoiceRules.finishWithoutAI(piece), why, usage, limit });
   try {
@@ -121,21 +160,21 @@ async function cleanPiece(ask, piece, entries) {
   }
 }
 
-const askClaude = (client, from, to) => async (words, entries) => {
-  const reply = await client.messages.create(to ? VoicePrompt.buildWriteIn(words, entries, to) : from ? VoicePrompt.buildTranslation(words, entries, from) : VoicePrompt.buildRequest(words, entries));
+const askClaude = (client, from, to, typed) => async (words, entries) => {
+  const reply = await client.messages.create(typed ? VoicePrompt.buildTextTranslation(words, entries, to) : to ? VoicePrompt.buildWriteIn(words, entries, to) : from ? VoicePrompt.buildTranslation(words, entries, from) : VoicePrompt.buildRequest(words, entries));
   if (reply.stop_reason !== "end_turn") return { problem: "Problem", usage: reply.usage };
   return { text: reply.content.filter((block) => block.type === "text").map((block) => block.text).join(""), usage: reply.usage };
 };
 
-const askFreeServer = (install, from, to) => async (words, entries) => {
-  if (words.length > (from || to ? 1500 : 4000)) return { problem: "TooLong" };
+const askFreeServer = (install, from, to, typed) => async (words, entries) => {
+  if (words.length > (from || to || typed ? 1500 : 4000)) return { problem: "TooLong" };
   let response;
   let answer;
   try {
     response = await fetch(`${FREE_SERVER}/clean`, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ install, text: words, entries, from, to }),
+      body: JSON.stringify(typed ? { install, text: words, entries, to, typed: true } : { install, text: words, entries, from, to }),
       signal: AbortSignal.timeout(TIMEOUT_MS + 3000),
     });
     answer = await response.json();

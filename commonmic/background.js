@@ -14,7 +14,40 @@ chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   tellListening("start");
 });
 
-chrome.commands.onCommand.addListener((command, tab) => { if (command === "start-or-finish") startOrFinish(tab); });
+chrome.commands.onCommand.addListener((command, tab) => { if (command === "start-or-finish") pressed(tab); });
+
+// Holding the shortcut down makes Chrome send it again and again, and nothing says when it's let go.
+// So all of those count as one press, and it's over once they stop coming. The page then gets "let-go", with how long
+// it was held. A press that never repeated was a quick tap, and that leaves it listening.
+let press = null;
+function pressed(tab) {
+  const now = Date.now();
+  if (!press) press = { tab, since: now, last: now, repeats: 0, slowest: 0, sent: startOrFinish(tab) };
+  else {
+    clearTimeout(press.timer);
+    if (press.repeats++) press.slowest = Math.max(press.slowest, now - press.last);
+    press.last = now;
+  }
+  // The first repeat can take a second, depending on the computer's settings. After that they come at a steady pace.
+  // A busy computer sends some late, and that must not cut one press in two.
+  waitForMore(!press.repeats ? 1100 : press.repeats === 1 ? 600 : Math.min(700, Math.max(300, press.slowest * 4)));
+}
+
+function waitForMore(ms, lookAgain = true) {
+  const due = Date.now() + ms;
+  // Woken up late? Then more presses may be waiting in line, so look once more.
+  press.timer = setTimeout(() => (lookAgain && Date.now() - due > 100 ? waitForMore(ms, false) : pressOver()), ms);
+}
+
+async function pressOver() {
+  const { tab, since, last, repeats, sent } = press;
+  press = null;
+  await sent;
+  const held = last - since;
+  // Keys held down repeat many times. Just two, well apart, are two taps: one to start and one to finish.
+  const again = repeats === 1 && held >= 350;
+  if (again || repeats > 1) chrome.tabs.sendMessage(tab.id, { type: "let-go", held, again, at: last }, { frameId: 0 }).catch(() => {});
+}
 
 // The box's look comes from the same files as the popup's. The page can't read them itself, so they're handed over.
 const readFile = async (name) => (await fetch(chrome.runtime.getURL(name))).text();
@@ -51,6 +84,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       // Ask Chrome every time: "Allow this time" wears off, so a saved answer can't be trusted.
       const { state } = await navigator.permissions.query({ name: "microphone" });
       if (state !== "granted") { await openWelcome("mic"); return respond({ ok: false, needsPermission: true }); }
+      wakeServer();
       await prepareMicrophone();
       const { lang, writeIn } = await chrome.storage.local.get(["lang", "writeIn"]);
       const to = writeInOf(lang, writeIn);
@@ -61,6 +95,12 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message.type === "clean") {
     countWords(message.text);
     cleanUp(message.text).then(respond);
+    return true;
+  }
+  if (message.type === "translate-text") {
+    // Only the extension's own pages. A content script has sender.tab and a web page address.
+    if (!sender.url?.startsWith(chrome.runtime.getURL(""))) return respond({ text: "", failed: "Problem" });
+    translateText(message.text, message.to).then(respond);
     return true;
   }
   if (message.type === "add-to-page") {
@@ -83,6 +123,19 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   if (message.type === "ask-agreement") openWelcome("agree");
   if (message.type === "open-setup") chrome.runtime.openOptionsPage();
 });
+
+// Opens the line to the free server while you talk, so the words don't wait for it later. It sends an empty
+// question, which the server turns down without counting it. Not needed with your own key or with AI off.
+let woken = 0;
+async function wakeServer() {
+  try {
+    if (!FREE_SERVER || Date.now() - woken < 60000) return;
+    const { useAI = true } = await chrome.storage.local.get("useAI");
+    if (!useAI || await KeyBox.get() !== "") return;
+    woken = Date.now();
+    await fetch(`${FREE_SERVER}/clean`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}", signal: AbortSignal.timeout(5000) });
+  } catch { /* the real question tries by itself */ }
+}
 
 // The microphone lives in a hidden page of the extension, so it needs permission once, not per site.
 let opening = null;

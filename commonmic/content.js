@@ -5,7 +5,10 @@
 
   let session = null;      // the dictation in progress
   let hideTimer = null;
-  let bringBack = null;    // undoes the last throw-away or cancel. Kept until you talk again, the popup has a button for it
+  const QUIET_MS = 7000;   // this long without a sound ends it
+  const LET_GO_MS = 3000;  // or this long, if you let go of the shortcut before the microphone was ready
+  const HOLD_MS = 700;     // holding the shortcut this long means "finish when I let go"
+  const LOUD = 0.35;       // how loud counts as a voice, 0 to 1
 
   // ---------------------------------------------------------------- the box
   // Its look comes from box.html, box.css and look.css. background.js hands them over as VoiceLook.
@@ -43,12 +46,6 @@
   $("cancel").onclick = () => cancel();
   $("put-in").onclick = () => putIn();
   $("discard").onclick = () => throwAway();
-  function bringItBack() {
-    const back = bringBack;
-    bringBack = null;
-    if (!session) back?.();
-  }
-  $("bring-back").onclick = bringItBack;
   $("settings-check").onclick = $("settings-failed").onclick = openSettings;
   for (const id of ["close", "close-unclear", "close-failed", "close-limit"]) $(id).onclick = () => hide();
 
@@ -60,17 +57,28 @@
     for (const [id, text] of Object.entries(words)) $(id).textContent = text;
     showState(box, state);
     box.hidden = false;
+    settle(state);
     followVoice(state === "listening");
   }
-  const problem = (text) => show("problem", { problem: text });
-  const listening = () => { show("listening", { live: session.heard }); $("live").scrollTop = $("live").scrollHeight; };
+  const problem = (text) => { show("problem", { problem: text }); hide(8000); };
+
+  // Sits just above the text box you're using, so it never covers it. Without room there, at the bottom of the page.
+  function settle(state) {
+    const spot = session?.target.kind !== "docs" && session?.target.el?.getBoundingClientRect();
+    const small = state === "listening" || state === "working";
+    const fits = spot && spot.width && spot.height < 260 && spot.top > (small ? 110 : 340) && spot.top < innerHeight;
+    const half = Math.min(small ? 40 : 226, innerWidth / 2);
+    host.style.bottom = fits ? `${innerHeight - spot.top + 18}px` : "";
+    host.style.left = fits ? `${Math.min(innerWidth - half, Math.max(half, spot.left + spot.width / 2))}px` : "";
+  }
 
   function hide(after = 0) {
     clearTimeout(hideTimer);
     if (after) hideTimer = setTimeout(hide, after);
     else {
+      followVoice(false);
       box.hidden = true;
-      for (const id of ["live", "said", "said-en", "heard"]) $(id).textContent = "";
+      for (const id of ["said", "said-en", "heard"]) $(id).textContent = "";
       $("text").value = "";
     }
   }
@@ -78,7 +86,10 @@
   function followVoice(on) {
     if (on && !levels) {
       levels = chrome.runtime.connect({ name: "level" });
-      levels.onMessage.addListener((level) => $("bars").style.setProperty("--level", level));
+      levels.onMessage.addListener((level) => {
+        $("bars").style.setProperty("--level", level);
+        if (level > LOUD && session) heardVoice(session);
+      });
     } else if (!on && levels) {
       levels.disconnect();
       levels = null;
@@ -111,7 +122,8 @@
   }
 
   async function start() {
-    const target = VoiceInsert.findTarget();
+    let target = VoiceInsert.findTarget();
+    if ((target.kind === "none" || VoiceInsert.strayed(target)) && VoiceInsert.pickMain()) target = VoiceInsert.findTarget();
     if (target.kind === "password") return problem(say("passwordBox", ui));
     if (target.kind === "none") return problem(say("clickBox", ui));
 
@@ -122,7 +134,6 @@
     if (ready?.needsAgreement) { session = null; return problem(say("whyAgree", ui)); }
     if (ready?.needsPermission) { session = null; return problem(say("allowMicFirst", ui)); }
     if (!ready?.ok) { session = null; return problem(say("micFailed", ui)); }
-    bringBack = null;                         // talking again: the last thrown-away words are gone for good
     mine.translating = ready.translating;
     mine.to = ready.to;
 
@@ -137,13 +148,37 @@
   }
 
   function hear(message) {
-    if (message.type === "listening" && session.state === "talking") listening();
+    if (message.type === "listening" && session.state === "talking") { show("listening"); stopWhenQuiet(session); }
     if (message.type === "words") {
+      if (message.text !== session.heard) heardVoice(session);
       session.heard = message.text;
-      if (session.state === "talking") listening();
     }
     if (message.type === "finished") wrapUp(message.text);
     if (message.type === "problem") wrapUp(message.text, micProblem(message));
+  }
+
+  function heardVoice(mine) {
+    mine.lastSound = Date.now();
+    mine.loud = [...(mine.loud ?? []), mine.lastSound].slice(0, 3);
+  }
+
+  // The shortcut was let go. "again" means it was tapped a second time instead, and that always finishes.
+  function letGo({ held, again, at }) {
+    if (session?.state !== "talking") return;
+    if (again) return finish();
+    // Too short to be sure: a clumsy tap, or one quick word? Only a voice while it was held makes it a word. One click of a key doesn't.
+    if (held < HOLD_MS) { if (session.loud?.[2] <= at) finish(); return; }
+    // Let go before the microphone was ready? Then nothing was said yet, so give them a moment.
+    if (session.lastSound) finish(); else session.letGo = true;
+  }
+
+  // No voice and no new words for a while: you're done.
+  function stopWhenQuiet(mine) {
+    mine.lastSound = Date.now();
+    const timer = setInterval(() => {
+      if (session !== mine || mine.state !== "talking") return clearInterval(timer);
+      if (Date.now() - mine.lastSound > (mine.letGo && !mine.loud ? LET_GO_MS : QUIET_MS)) finish();
+    }, 250);
   }
 
   function micProblem({ error, done }) {
@@ -168,15 +203,9 @@
 
   function cancel() {
     if (!session) return;
-    const { heard, target, translating, to } = session;
     try { session.port?.postMessage({ type: "cancel" }); session.port?.disconnect(); } catch { /* already closed */ }
     session = null;
-    // Esc is easy to hit by accident, so what you said can still be saved.
-    const back = heard.trim() && (() => { session = { state: "cleaning", target, translating, to, heard, port: null }; wrapUp(heard); });
-    if (!back) { followVoice(false); return hide(); }
-    bringBack = back;
-    show("discarded");
-    hide(20000);
+    hide();
   }
 
   const working = ({ translating, to }) => show("working", { working: say(translating && !to ? "working" : "workingEn", ui) });
@@ -188,7 +217,7 @@
     try { mine.port?.disconnect(); } catch { /* already closed */ }
     if (!raw.trim()) {
       session = null;
-      return show("problem", { problem: why || say("nothingHeard", ui) });
+      return problem(why || say("nothingHeard", ui));
     }
     working(mine);
     const result = await chrome.runtime.sendMessage({ type: "clean", text: raw }).catch(() => null)
@@ -260,16 +289,13 @@
   }
 
   function throwAway() {
-    const mine = session;
-    const text = $("text").value || mine.draft.result.text;
+    const { target } = session;
     session = null;
-    bringBack = () => review(mine, { ...mine.draft, result: { ...mine.draft.result, text } });
-    show("discarded");
-    VoiceInsert.focus(mine.target);
-    hide(20000);
+    VoiceInsert.focus(target);
+    hide();
   }
 
-  const usable = ({ kind }) => kind === "docs" || kind === "field" || kind === "rich";
+  const usable = (target) => ["docs", "field", "rich"].includes(target.kind) && !VoiceInsert.strayed(target);
 
   // "checked" means the person already saw the text in the box.
   async function place(mine, draft, checked = false) {
@@ -282,15 +308,23 @@
     const copied = (!typed || target.kind === "docs") && await copy(text);
     if (session) return;                      // a new one started meanwhile
     if (!typed) return copied ? problem(say("pasteIt", ui)) : review(mine, { ...draft, why: say("copyIt", ui) });
-    const done = say(copied ? "insertedDocs" : "inserted", ui);
+    // The text in the page says it all. Only something you should know stays up for a moment.
     const note = checked ? "" : noteFor(draft);
-    if (note) return problem(`${done}${/[.。]$/.test(done) ? "" : "."} ${note}`);
-    show("inserted", { inserted: done });
-    hide(copied ? 5000 : 1500);
+    if (!note) return hide();
+    problem(note);
+    hide(5000);
   }
 
-  // Esc cancels, wherever the cursor is.
+  // Esc cancels and V finishes, wherever the cursor is. A V still held down from the shortcut doesn't count.
   function onKey(event) {
+    if (!event.isTrusted) return;             // only your own keys, never ones the website makes up
+    if (event.code === "KeyV" && session && session.state !== "reviewing") {
+      const stop = () => { event.preventDefault(); event.stopPropagation(); };
+      // Letting go of Alt before V, or holding V to finish, would type a row of v's. A V you typed yourself may repeat.
+      if (event.repeat) return session.typedV ? undefined : stop();
+      if (session.state === "talking" && session.port && !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey) { stop(); return finish(); }
+      if (!event.ctrlKey && !event.altKey && !event.metaKey) session.typedV = true;
+    }
     if (event.key === "Escape" && session && session.state !== "reviewing") { event.preventDefault(); event.stopPropagation(); cancel(); }
   }
   document.addEventListener("keydown", onKey, true);
@@ -298,8 +332,8 @@
 
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (message.type === "start-or-finish") startOrFinish();
-    if (message.type === "bring-back") bringItBack();
-    if (message.type === "status") respond({ state: !session ? "idle" : session.state === "talking" && !session.port ? "starting" : session.state, heard: session?.heard || "", canBringBack: !session && Boolean(bringBack), target: VoiceInsert.findTarget().kind });
+    if (message.type === "let-go") letGo(message);
+    if (message.type === "status") respond({ state: !session ? "idle" : session.state === "talking" && !session.port ? "starting" : session.state, heard: session?.heard || "", target: VoiceInsert.findTarget().kind === "none" && VoiceInsert.mainBox() ? "field" : VoiceInsert.findTarget().kind });
   });
   const useLanguage = (saved) => { ui = saved || "en"; box.lang = ui; };
   chrome.storage.local.get("ui").then((saved) => useLanguage(saved.ui));

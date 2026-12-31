@@ -11,6 +11,8 @@
   <header><span class="brand"><span class="mark"></span><span data-say="name"></span></span>
     <button class="icon" id="theme" data-say-label="dayNight"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
     <button class="icon" id="settings" data-say-label="settings"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></header>
+  <div class="tabs" role="tablist"><button role="tab" id="tab-speak" aria-controls="speak-tab" aria-selected="true" data-say="tabSpeak"></button><button role="tab" id="tab-translate" aria-controls="translate-tab" aria-selected="false" tabindex="-1" data-say="tabTranslate"></button></div>
+  <div id="speak-tab" role="tabpanel" aria-labelledby="tab-speak">
   <div class="speak"><span id="speak-label" data-say="iSpeak"></span><div id="spoken-language"></div></div>
   <div class="speak" id="write-row" hidden><span id="write-label" data-say="writeIn"></span><div id="write-in"></div></div>
   <main>
@@ -33,17 +35,26 @@
       <p data-when="need-mic" data-say="needMicText" hidden></p>
       <p data-when="cant-run" data-say="cantRunText" hidden></p>
     </div>
-    <button class="link" id="bring-back" data-say="bringBack" hidden></button>
     <button class="button" id="allow" data-when="need-mic" data-say="allow" hidden></button>
     <button class="button" id="read" data-when="need-agree" data-say="next" hidden></button>
   </main>
   <footer>
+    <label class="switch small"><span data-say="straightIn"></span><input id="straight-in" type="checkbox" role="switch"></label>
     <details id="tips"><summary><span data-say="tips"></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><ul><li data-say="tipParagraph"></li><li data-say="tipLine"></li><li data-say="tipIndent"></li><li data-say="tipFix"></li></ul></details>
     <div><span><span data-say="shortcut"></span><span class="keys" id="keys"></span></span><span><span data-say="spoken"></span><strong id="spoken-count">0</strong></span></div>
   </footer>
+  </div>
+  <section id="translate-tab" role="tabpanel" aria-labelledby="tab-translate" hidden>
+    <div class="paste"><textarea id="paste" dir="auto" spellcheck="false" data-say-label="pasteHere"></textarea><span id="letters"></span></div>
+    <div class="speak"><span id="to-label" data-say="translateTo"></span><div id="translate-to"></div></div>
+    <button class="button" id="translate" data-say="tabTranslate" disabled></button>
+    <p id="translate-note" role="alert" hidden></p>
+    <div class="result" id="result"><header><span data-say="result"></span><button class="quiet" id="copy-result" data-say="copy" disabled></button></header><p id="translated" role="status" dir="auto"></p></div>
+  </section>
   <script src="languages.js"></script>
   <script src="words.js"></script>
   <script src="picker.js"></script>
   <script src="popup.js"></script>
+  <script src="translate.js"></script>
 </body>
 </html>

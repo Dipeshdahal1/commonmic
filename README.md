@@ -14,12 +14,21 @@
   </p>
 </div>
 
+<p align="center">
+  <img src="assets/demo-team-chat.gif" alt="Moving demo of a team chat. Selam speaks Amharic, Wei speaks Mandarin and Priya speaks Hindi. Each message appears in the chat in English. Jake types his in English." width="860">
+</p>
+<p align="center"><em>Everyone speaks their own language. The chat stays in English.</em></p>
+
 Speak any of 70 languages and get English where you type. Most are in beta. Works in Google Docs, email, and most text boxes. Free, for Chrome 123 or newer on a computer.
 
+### Email someone important
+
 <p align="center">
-  <img src="assets/demo.gif" alt="Moving demo: speak Spanish, Mandarin or Hindi, and get a clear English message" width="760">
+  <img src="assets/demo-student-email.gif" alt="Moving demo of an email. Lucía, a student, asks her professor in Spanish for two more days on an essay. The email appears in English, she sends it, and the professor says yes." width="760">
 </p>
-<p align="center"><em>Speak, check the English, press Enter.</em></p>
+<p align="center"><em>Say it in Spanish. Send it in English.</em></p>
+
+Both demos have "Skip the check" turned on. It is off at first, so you see the English before it goes in.
 
 | Language | You say | You get |
 | --- | --- | --- |
@@ -29,7 +38,9 @@ Speak any of 70 languages and get English where you type. Most are in beta. Work
 
 ## What it does
 
+- **Hold to talk.** Hold `Alt+Shift+V`, speak, and let go. It finds the chat or text box for you.
 - **Check first.** Fix anything in the draft. By default, nothing goes in until you press `Enter`. `Esc` cancels.
+- **Translate text.** Paste text into the Translate tab and get it in English or one of 20 other languages.
 - **5 free uses a day.** No account. Add your own Anthropic API key if you need more.
 - **70 languages.** Spanish and plain English dictation, plus 68 more in beta. Search for yours in the popup.
 - **Write in another language.** Speak English and get it written in one of 20 languages (beta).
@@ -39,8 +50,13 @@ Speak any of 70 languages and get English where you type. Most are in beta. Work
 | Email to a professor (Spanish) | Text to a friend (Mandarin, beta) |
 | --- | --- |
 | <img src="assets/screenshot-1-spanish.png" alt="CommonMic turning spoken Spanish into an email to a professor" width="100%"> | <img src="assets/screenshot-2-mandarin.png" alt="CommonMic turning spoken Mandarin (beta) into a text to a friend" width="100%"> |
-| **Email to a team (Hindi, beta)** | **Popup while listening** |
-| <img src="assets/screenshot-3-hindi.png" alt="CommonMic turning spoken Hindi (beta) into an email to a team" width="100%"> | <img src="assets/screenshot-4-popup.png" alt="CommonMic extension popup listening to your voice" width="100%"> |
+| **Email to a team (Hindi, beta)** | **Speak, or paste text to translate** |
+| <img src="assets/screenshot-3-hindi.png" alt="CommonMic turning spoken Hindi (beta) into an email to a team" width="100%"> | <img src="assets/screenshot-4-popup.png" alt="The CommonMic popup, with a Speak tab that is listening and a Translate tab showing Spanish turned into English" width="100%"> |
+
+<p align="center">
+  <img src="assets/demo.gif" alt="Moving demo: speak Spanish, Mandarin or Hindi, and get a clear English message" width="760">
+</p>
+<p align="center"><em>Another look: speak, check the English, press Enter.</em></p>
 
 ## How it works
 
@@ -58,11 +74,11 @@ Your computer turns your voice into text once the language file is ready. Until 
 4. Click **Load unpacked** and pick the `commonmic` folder.
 5. Follow the welcome steps and allow the microphone.
 
-**Use it:** Click a text box. Press `Alt+Shift+V`, talk, press again. `Enter` inserts. `Esc` cancels. Or click the icon's round button.
+**Use it:** Hold `Alt+Shift+V`, talk, and let go. Or tap it once to talk hands-free, then press `V`. It also stops after 7 quiet seconds. `Enter` inserts. `Esc` cancels.
 
 ## Where your words go
 
-CommonMic asks before it sends anything, and it only listens after you start. Your computer turns your voice into text once the language file is ready. Until then, or if it can't run, Chrome sends your voice to Google. The text, plus any names or terms you saved, goes through CommonMic's server to Anthropic's Claude. With your own key, it goes straight to Anthropic. The server doesn't save your words. To count free uses, it keeps a random install number and your IP address, both scrambled.
+CommonMic asks before it sends anything, and it only listens after you start. Your computer turns your voice into text once the language file is ready. Until then, or if it can't run, Chrome sends your voice to Google. The text, plus any names or terms you saved, goes through CommonMic's server to Anthropic's Claude. Text you paste in the Translate tab goes to Anthropic's Claude the same way, only after you press Translate. With your own key, it goes straight to Anthropic. The server doesn't save your words. To count free uses, it keeps a random install number and your IP address, both scrambled.
 
 <details>
 <summary>Good to know &amp; license</summary>

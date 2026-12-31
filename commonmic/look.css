@@ -80,3 +80,11 @@ kbd { font: 600 12px/1.5 var(--font); padding: 2px 6px; border-radius: 6px; back
 .bars { --level: 0; display: flex; gap: 5px; align-items: center; justify-content: center; height: 24px; color: var(--live); flex-shrink: 0; }
 .bars i { width: 4px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(calc(.2 + .8 * var(--level) * var(--h))); transition: transform .12s linear; }
 @media (prefers-reduced-motion: reduce) { .bars i, .button, .quiet, .talk { transition: none; } .button, .quiet, .talk { transform: none !important; } }
+
+/* On and off switches */
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 16px; cursor: pointer; }
+.switch input { appearance: none; flex-shrink: 0; width: 52px; height: 30px; margin: 0; padding: 2.5px; border: 1.5px solid var(--edge); border-radius: 99px; background: var(--subtle); cursor: pointer; transition: background-color .12s; }
+.switch input::before { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); transition: transform .12s; }
+.switch input:checked { background: var(--main); border-color: var(--main-edge); }
+.switch input:checked::before { transform: translateX(22px); background: var(--on-main); }
+@media (prefers-reduced-motion: reduce) { .switch input, .switch input::before { transition: none; } }

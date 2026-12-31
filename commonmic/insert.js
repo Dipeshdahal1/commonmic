@@ -40,6 +40,61 @@
     return { kind: "none", el: null };
   }
 
+  // The box people most likely want when they haven't clicked in one: the message box of a chat, or the search bar.
+  // Never a box for logging in or for personal details.
+  const PERSONAL = /name|address|street|postal|country|tel|email|bday|cc-|password|one-time|organization/;
+  // Not every website fills in autocomplete, so for one-line boxes the names and hints count too. "Search emails" is fine.
+  const OWN = /user.?name|(first|last|full|middle|sur|family|given).?name|^name$|^(user|login)$|e-?mail|phone|password|passcode|zip.?code|post.?code|street|address/i;
+  const saysSearch = (el) => hints(el).some((hint) => /\bsearch/i.test(hint));
+  const hints = (el) => [el.name, el.id, el.placeholder ?? el.getAttribute("aria-placeholder"), el.ariaLabel].filter(Boolean);
+  function mainBox() {
+    const boxes = (root) => [...root.querySelectorAll('textarea, input, [contenteditable]:not([contenteditable="false"])')];
+    const seen = (el) => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      const [x, y] = [left + width / 2, top + Math.min(height, innerHeight - top) / 2];
+      if (width < 80 || height < 14 || x < 0 || y < 0 || x > innerWidth || y > innerHeight || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return 0;
+      const over = el.getRootNode().elementsFromPoint(x, y).find((top) => top.localName !== "voice-draft");      // our own message doesn't count
+      if (!over || !(el.contains(over) || over.contains(el) || over.closest("label")?.control === el)) return 0;      // something is in front of it
+      return width;
+    };
+    const score = (el) => {
+      const input = el.tagName === "INPUT";
+      if (el.readOnly || el.disabled || el.ariaDisabled === "true" || (input && !["text", "search", ""].includes(el.getAttribute("type")?.toLowerCase() ?? ""))) return 0;
+      if (!input && el.tagName !== "TEXTAREA" && !el.isContentEditable) return 0;
+      if (PERSONAL.test(el.autocomplete || "") || el.form?.querySelector("input[type=password]")) return 0;
+      const width = seen(el);
+      if (!width) return 0;
+      const search = el.type === "search" || /^(searchbox|combobox)$/.test(el.role || "") || /^(q|query|search|search_query)$/i.test(el.name || "");
+      if (input && !search && !saysSearch(el) && hints(el).some((hint) => OWN.test(hint))) return 0;
+      return Math.min(width, 900) * (input ? 1 : 2) + (search && (input || el.tagName === "TEXTAREA") ? 300 : 0) + (el.closest('[role=dialog], dialog[open]') ? 2000 : 0);
+    };
+    const best = (list) => list.map((el) => [score(el), el]).filter(([points]) => points).sort((a, b) => b[0] - a[0])[0]?.[1];
+    const inside = (root) => [...root.querySelectorAll("*")].flatMap((el) => (el.shadowRoot && el.localName !== "voice-draft" ? [...boxes(el.shadowRoot), ...inside(el.shadowRoot)] : []));
+    return best(boxes(document)) || best(inside(document)) || null;
+  }
+
+  // True when the cursor is in a search bar but the page has a chat box along the bottom, like Discord.
+  // There, what you say is a message, so the chat box wins.
+  const isSearch = (el) => el.type === "search" || /^(searchbox|combobox)$/.test(el.role || "") || Boolean(el.closest("[role=search]")) || saysSearch(el);
+  function strayed({ kind, el }) {
+    if ((kind !== "field" && kind !== "rich") || !isSearch(el)) return false;
+    const main = mainBox();
+    return Boolean(main) && main !== el && main.tagName !== "INPUT" && !isSearch(main) && main.getBoundingClientRect().bottom > innerHeight - 160;
+  }
+
+  // Puts the cursor at the end of that box. False when the page has none.
+  function pickMain() {
+    const el = mainBox();
+    if (!el) return false;
+    el.focus();
+    if (el.isContentEditable) {
+      const selection = el.ownerDocument.getSelection();
+      selection.selectAllChildren(el);
+      selection.collapseToEnd();
+    } else el.setSelectionRange(el.value.length, el.value.length);
+    return findTarget().kind !== "none";
+  }
+
   // The text on each side of the cursor: [before, after]. Google Docs doesn't let us read it.
   function around({ kind, el }) {
     if (kind === "docs") return [docsFollowsOn, ""];
@@ -115,5 +170,5 @@
   }
   watchDocs();
 
-  globalThis.VoiceInsert = { findTarget, insert, focus, docsTarget };
+  globalThis.VoiceInsert = { findTarget, mainBox, pickMain, strayed, insert, focus, docsTarget };
 })();

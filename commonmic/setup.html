@@ -28,18 +28,11 @@
   .result:empty { display: none; }
   #write-row { display: grid; gap: 12px; }
   #saved { min-height: 1.5em; display: block; color: var(--main); font-weight: 600; }
-  /* On and off switches */
-  .switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 16px; cursor: pointer; }
-  .switch input { appearance: none; flex-shrink: 0; width: 52px; height: 30px; margin: 0; padding: 2.5px; border: 1.5px solid var(--edge); border-radius: 99px; background: var(--subtle); cursor: pointer; transition: background-color .12s; }
-  .switch input::before { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); transition: transform .12s; }
-  .switch input:checked { background: var(--main); border-color: var(--main-edge); }
-  .switch input:checked::before { transform: translateX(22px); background: var(--on-main); }
   /* Day, night or the computer's choice */
   .themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .themes button { min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--edge); border-radius: 13px; background: var(--subtle); font-weight: 700; font-size: 15px; }
   .themes button:hover { background: var(--main-tint); }
   .themes [aria-pressed=true], .themes [aria-pressed=true]:hover { background: var(--main); color: var(--on-main); border-color: var(--main-edge); box-shadow: inset 0 1.5px 0 var(--main-shine), 0 2px 0 var(--main-edge); }
-  @media (prefers-reduced-motion: reduce) { .switch input, .switch input::before { transition: none; } }
 </style>
 </head>
 <body>

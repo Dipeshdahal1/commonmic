@@ -7,7 +7,7 @@ let mic = null;      // Chrome's own answer, always up to date
 let mine = null;     // the saved languages: { lang, ui, english }
 let agreed = false;  // pressed "I agree" in the welcome steps
 let levels = null;   // open only while listening
-let checkFirst = true;   // off in settings means the text goes straight in
+let checkFirst = true;   // off means the text goes straight in. The same choice is in Settings
 let writeIn = "en";      // the language English speakers get
 let pickers = [];
 followTheme(document.documentElement);
@@ -52,7 +52,6 @@ async function refresh() {
   if (mic.state !== "granted") return show("need-mic");
   let page;
   try { page = await askPage("status"); } catch { /* no answer: Chrome keeps extensions off this page */ }
-  el("bring-back").hidden = !page?.canBringBack;
   if (!page) return show("cant-run");
   if (page.state === "starting") return show("working", say("micWait", mine.ui));
   if (page.state === "talking") return show("listening");
@@ -82,7 +81,11 @@ async function pickWriteIn(id) {
   await chrome.storage.local.set({ writeIn });
   await fillWords();
 }
-el("bring-back").onclick = async () => { await askPage("bring-back").catch(() => {}); window.close(); };
+el("straight-in").onchange = async () => {
+  checkFirst = !el("straight-in").checked;
+  await chrome.storage.local.set({ checkFirst });
+  await fillWords();
+};
 el("allow").onclick = el("read").onclick = () => el("talk").click();
 el("theme").onclick = switchTheme;
 el("settings").onclick = () => { chrome.runtime.openOptionsPage(); window.close(); };
@@ -95,6 +98,7 @@ chrome.storage.onChanged.addListener((changes) => { if (changes.wordsSpoken) sho
   writeIn = writeChoice(saved.writeIn);
   agreed = saved.agreed === true;
   checkFirst = saved.checkFirst ?? true;
+  el("straight-in").checked = !checkFirst;
   mine = withDefaults(saved);
   await chrome.storage.local.set(mine);
   const spoken = spokenOf(mine.lang);

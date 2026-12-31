@@ -1,18 +1,13 @@
 /* light-dark() needs color-scheme here too, because "all: initial" clears it. */
 :host { all: initial; color-scheme: light dark; position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483647; }
-.box { width: min(600px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; padding: 0 18px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); font: 16px/1.5 var(--font); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 36px rgb(20 21 27 / .24); }
+.box { width: min(420px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; padding: 0 18px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); font: 16px/1.5 var(--font); display: flex; flex-direction: column; gap: 14px; box-shadow: 0 10px 36px rgb(20 21 27 / .24); }
 .box p { margin: 0; }
 .title { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; margin: 0 -18px; padding: 8px 18px; border-bottom: 1px solid var(--line); font-size: 15px; }
 .mark { width: 24px; height: 24px; }
-.badge { padding: 3px 9px; border-radius: 99px; background: var(--main-tint); color: var(--main); font-size: 13px; font-weight: 600; }
-.badge.on { background: var(--live-tint); color: var(--live); }
-.hearing { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 14px; border-radius: 14px; background: var(--live-tint); }
-.hearing p { flex: 1; min-width: 0; max-height: 4.5em; overflow-y: auto; overflow-wrap: anywhere; }
 .notice { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--subtle); }
 .notice > svg { color: var(--main); }
 .notice > strong { flex: 1; }
 .notice p { color: var(--soft); font-size: 15px; }
-.notice.good { background: var(--main-tint); border-color: var(--main-shine); }
 .notice.bad { background: var(--live-tint); border-color: var(--live-shine); }
 .notice.bad > svg { color: var(--error); }
 .said, .heard { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--subtle); color: var(--soft); font-size: 15px; max-height: 7em; overflow-y: auto; }
@@ -22,7 +17,35 @@
 .wrote { display: grid; gap: 8px; }
 .said.small { padding: 6px 12px; font-size: 13px; max-height: 6em; }
 .said.small b { margin-right: 4px; }
-.note:empty, .hearing p:empty { display: none; }
+.note:empty { display: none; }
 .actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .actions .first { margin-right: auto; }
-textarea { width: 100%; min-height: 106px; max-height: 40vh; field-sizing: content; resize: vertical; padding: 12px 14px; border: 1.5px solid var(--edge); border-radius: 12px; background: var(--card); }
+textarea { width: 100%; min-height: 58px; max-height: 40vh; field-sizing: content; resize: vertical; padding: 9px 11px; border: 1.5px solid var(--edge); border-radius: 12px; background: var(--card); }
+
+/* While you talk: a small circle with five dots that grow with your voice. While it writes, they take turns. */
+.box[data-state=listening], .box[data-state=working] { width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; overflow: visible; background: none; }
+.talking { position: relative; width: 60px; height: 60px; }
+.round { width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: var(--live); color: var(--on-main); transition: background-color .2s; }
+.round:hover { background: var(--live-hover); }
+[data-state=working] .round { background: var(--main); pointer-events: none; }
+.round .bars { gap: 4px; height: 30px; color: inherit; }
+.round .bars i { width: 5px; height: calc(5px + 23px * var(--level) * var(--h)); border-radius: 99px; transform: none; transition: height .12s linear; }
+[data-state=working] .round .bars i { height: 5px; animation: turn .9s infinite ease-in-out; }
+.round .bars i:nth-child(2) { animation-delay: .1s !important; } .round .bars i:nth-child(3) { animation-delay: .2s !important; }
+.round .bars i:nth-child(4) { animation-delay: .3s !important; } .round .bars i:nth-child(5) { animation-delay: .4s !important; }
+@keyframes turn { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-6px); } }
+.talking kbd { position: absolute; right: -4px; bottom: -4px; min-width: 20px; padding: 1px 5px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); color: var(--ink); font: 600 12px/1.4 var(--font); text-align: center; pointer-events: none; }
+.tiny { flex-shrink: 0; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: none; color: var(--soft); }
+.tiny:hover { background: var(--subtle); color: var(--ink); }
+.talking .tiny { position: absolute; top: -8px; right: -8px; border: 1px solid var(--line); background: var(--card); opacity: 0; transition: opacity .12s; }
+.talking:hover .tiny, .talking .tiny:focus-visible { opacity: 1; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The other boxes, kept small. */
+.box[data-state=check] { padding-top: 14px; padding-bottom: 14px; gap: 10px; }
+.box .button, .box .quiet { min-height: 34px; padding: 6px 12px; border-radius: 10px; font-size: 14px; }
+.box .said, .box .heard, .box .note, .box .notice p { font-size: 13px; }
+.box .said, .box .heard { padding: 6px 10px; max-height: 5em; }
+.box[data-state=problem] { width: fit-content; max-width: min(420px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 14px; }
+.box .notice { padding: 9px 12px; gap: 9px; }
+@media (prefers-reduced-motion: reduce) { .round, .round .bars i, .talking .tiny { transition: none; animation: none !important; } }
