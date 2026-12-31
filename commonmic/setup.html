@@ -26,6 +26,7 @@
   dt { font-weight: 600; }
   dd { margin: 0; color: var(--soft); }
   .result:empty { display: none; }
+  #write-row { display: grid; gap: 12px; }
   #saved { min-height: 1.5em; display: block; color: var(--main); font-weight: 600; }
   /* On and off switches */
   .switch { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 16px; cursor: pointer; }
@@ -54,7 +55,7 @@
 
   <section>
     <h2>Where your words go</h2>
-    <p>While you talk, Chrome sends your voice to Google to turn it into text. That text, plus your word list below, then goes to Anthropic's Claude to be translated or cleaned up. <span class="own"><span data-say="name"></span> has no server of its own and only listens after you start it.</span><span class="free" hidden>Unless you add your own key, it passes through <span data-say="name"></span>'s server on the way. The server counts your free cleanups with a random number and never saves your words. <span data-say="name"></span> only listens after you start it.</span></p>
+    <p>Your computer turns your voice into text. The first time, it downloads a language file (about 35 MB) from GitHub. Until that's ready, or if it can't run, Chrome sends your voice to Google. The text, plus your word list below, goes to Anthropic's Claude to be translated or cleaned up. <span class="own"><span data-say="name"></span> has no server of its own and only listens after you start it.</span><span class="free" hidden>Unless you add your own key, it passes through <span data-say="name"></span>'s server on the way. The server counts your free cleanups with a random number and never saves your words. <span data-say="name"></span> only listens after you start it.</span></p>
   </section>
 
   <section>
@@ -75,13 +76,20 @@
 
   <section>
     <h2>Your words</h2>
-    <label for="lang">Language you speak</label>
-    <select id="lang"></select>
+    <label id="lang-label">Language you speak</label>
+    <div id="lang"></div>
+    <div id="write-row" hidden><label id="write-label" data-say="writeIn"></label><div id="write-in"></div></div>
     <label for="ui">Language of the popup and box</label>
     <select id="ui"></select>
     <label for="dictionary">Names and terms to spell right</label>
     <textarea id="dictionary" spellcheck="false" placeholder="Priya&#10;eigenvalue = icon value, eye gun value"></textarea>
     <p class="soft">One per line. After an equals sign, add what it gets misheard as.</p>
+  </section>
+
+  <section>
+    <h2 id="listening-title">Listening</h2>
+    <select id="listening" aria-labelledby="listening-title"><option value="computer">On this computer</option><option value="chrome">Chrome's</option></select>
+    <p class="soft" id="listening-now"></p>
   </section>
 
   <section>
@@ -96,9 +104,11 @@
 
   <p class="result soft" id="saved" role="status"></p>
 </main>
-<script src="words.js"></script>
 <script src="languages.js"></script>
+<script src="words.js"></script>
+<script src="picker.js"></script>
 <script src="server.js"></script>
+<script src="keybox.js"></script>
 <script src="setup.js"></script>
 </body>
 </html>

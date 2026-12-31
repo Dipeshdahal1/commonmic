@@ -14,7 +14,7 @@
   </p>
 </div>
 
-Speak your language and get an English draft in Google Docs, email, and most text boxes. Free, for Chrome 123 or newer on a computer.
+Speak any of 70 languages and get English where you type. Most are in beta. Works in Google Docs, email, and most text boxes. Free, for Chrome 123 or newer on a computer.
 
 <p align="center">
   <img src="assets/demo.gif" alt="Moving demo: speak Spanish, Mandarin or Hindi, and get a clear English message" width="760">
@@ -31,7 +31,8 @@ Speak your language and get an English draft in Google Docs, email, and most tex
 
 - **Check first.** Fix anything in the draft. By default, nothing goes in until you press `Enter`. `Esc` cancels.
 - **5 free uses a day.** No account. Add your own Anthropic API key if you need more.
-- **Languages.** Spanish, Mandarin (beta), Hindi (beta), and plain English dictation.
+- **70 languages.** Spanish and plain English dictation, plus 68 more in beta. Search for yours in the popup.
+- **Write in another language.** Speak English and get it written in one of 20 languages (beta).
 
 ## Screenshots
 
@@ -44,10 +45,10 @@ Speak your language and get an English draft in Google Docs, email, and most tex
 ## How it works
 
 <p align="center">
-  <img src="assets/how-it-works.svg" alt="Diagram: voice goes from Chrome to Google to become text, then through CommonMic's server to Claude (or straight to Anthropic with your own key), English comes back for you to check, then it goes into your text box" width="100%">
+  <img src="assets/how-it-works.svg" alt="Diagram: your computer turns your voice into text (Chrome sends it to Google until the language file is ready, or if it can't run). The text goes through CommonMic's server to Claude (or straight to Anthropic with your own key), English comes back for you to check, then it goes into your text box" width="100%">
 </p>
 
-Chrome sends your voice to Google to turn it into text. Claude writes the English. You check it before it goes in.
+Your computer turns your voice into text once the language file is ready. Until then, or if it can't run, Chrome sends your voice to Google. Claude writes the English. You check it before it goes in.
 
 ## Install
 
@@ -59,25 +60,16 @@ Chrome sends your voice to Google to turn it into text. Claude writes the Englis
 
 **Use it:** Click a text box. Press `Alt+Shift+V`, talk, press again. `Enter` inserts. `Esc` cancels. Or click the icon's round button.
 
-## Try the test version
-
-0.8.0 is a test version. 0.6.0 stays the normal download. Problems are likely.
-
-- **66 more languages to speak, in beta.** French, Arabic, Korean, Portuguese and more, with a search to find yours.
-- **Write in another language.** Speak English and get it written in one of 20 languages (beta).
-- **Your computer does the listening.** This starts once the language file is ready. Until then, or if it can't run, Chrome sends your voice to Google.
-
-[Get 0.8.0](../../releases/tag/v0.8.0)
-
 ## Where your words go
 
-CommonMic asks before it sends anything, and it only listens after you start. Chrome sends your voice to Google to turn it into text. That text, plus any names or terms you saved, goes through CommonMic's server to Anthropic's Claude. With your own key, it goes straight to Anthropic. The server doesn't save your words. To count free uses, it keeps a random install number and your IP address, both scrambled.
+CommonMic asks before it sends anything, and it only listens after you start. Your computer turns your voice into text once the language file is ready. Until then, or if it can't run, Chrome sends your voice to Google. The text, plus any names or terms you saved, goes through CommonMic's server to Anthropic's Claude. With your own key, it goes straight to Anthropic. The server doesn't save your words. To count free uses, it keeps a random install number and your IP address, both scrambled.
 
 <details>
 <summary>Good to know &amp; license</summary>
 
 - It doesn't update by itself. Download the new zip when there is one. A Chrome store version is coming.
 - Keep the folder. Deleting it stops CommonMic.
+- Each language needs its own file, about 35 to 50 MB. It downloads once, and the last three stay saved.
 - Doesn't work on Chrome's own pages.
 - Free uses can run out for everyone. They come back next month.
 - **License:** GPL-3.0 ([LICENSE](LICENSE)). Includes parts of Dictum and Anthropic's library (both MIT) and Figtree (SIL Open Font License). Licenses are in the folder.

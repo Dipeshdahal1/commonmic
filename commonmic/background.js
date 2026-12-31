@@ -1,5 +1,6 @@
 // Runs when you press the shortcut or use the popup, and does the AI cleanup.
-importScripts("vendor/anthropic.js", "rules.js", "server.js", "languages.js", "prompt.js", "cleanup.js");
+importScripts("vendor/anthropic.js", "rules.js", "server.js", "languages.js", "prompt.js", "keybox.js", "cleanup.js");
+KeyBox.get().catch(() => {});   // moves a key saved by an older version
 
 // Nobody's voice or text goes anywhere until they press "I agree" in the welcome steps. Both places that send check this.
 const hasAgreed = async () => (await chrome.storage.local.get("agreed")).agreed === true;
@@ -7,8 +8,10 @@ const hasAgreed = async () => (await chrome.storage.local.get("agreed")).agreed 
 const openWelcome = (step = "") => chrome.tabs.create({ url: chrome.runtime.getURL(`welcome.html${step && `?step=${step}`}`) });
 
 chrome.runtime.onInstalled.addListener(async ({ reason }) => {
+  if (reason === "update") await chrome.storage.local.remove("tinySlow");
   await chrome.storage.local.set(withDefaults(await chrome.storage.local.get(["lang", "ui", "english"])));
   if (reason === "install") openWelcome();
+  tellListening("start");
 });
 
 chrome.commands.onCommand.addListener((command, tab) => { if (command === "start-or-finish") startOrFinish(tab); });
@@ -49,8 +52,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       const { state } = await navigator.permissions.query({ name: "microphone" });
       if (state !== "granted") { await openWelcome("mic"); return respond({ ok: false, needsPermission: true }); }
       await prepareMicrophone();
-      const { lang } = await chrome.storage.local.get("lang");
-      respond({ ok: true, translating: Boolean(LANGUAGES[lang]?.from) });
+      const { lang, writeIn } = await chrome.storage.local.get(["lang", "writeIn"]);
+      const to = writeInOf(lang, writeIn);
+      respond({ ok: true, translating: Boolean(LANGUAGES[lang]?.from || to), to });
     })().catch((error) => respond({ ok: false, error: String(error) }));
     return true;   // the answer comes later
   }
@@ -61,6 +65,18 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   }
   if (message.type === "add-to-page") {
     addToPage(message.tabId).then(() => respond(true), () => respond(false));
+    return true;
+  }
+  if (message.type === "tiny-ask") {
+    listeningNow().then(respond, () => respond(null));
+    return true;
+  }
+  if (message.type === "tiny-slow") {
+    rememberSlow(message.slow).then(() => respond(true), () => respond(false));
+    return true;
+  }
+  if (message.type === "tiny-status") {
+    listeningStatus().then(respond, () => respond({ next: "chrome" }));
     return true;
   }
   if (message.type === "ask-microphone") openWelcome("mic");
@@ -76,7 +92,49 @@ async function prepareMicrophone() {
   opening ??= chrome.offscreen.createDocument({
     url: "microphone.html",
     reasons: ["USER_MEDIA"],
-    justification: "Listens to the microphone while you dictate and turns speech into text.",
+    justification: "Listens to the microphone while you dictate and turns speech into text, and downloads the language file for that.",
   }).finally(() => { opening = null; });
   await opening;
 }
+
+// Listening on this computer. The hidden page can't reach storage, so these go by message.
+// "listening" is the choice in Settings. "tinySlow" remembers "steady" or "chrome" when this computer can't keep up.
+async function listeningNow() {
+  const saved = await chrome.storage.local.get(["agreed", "lang", "ui", "english", "listening", "tinySlow"]);
+  return { agreed: saved.agreed === true, lang: withDefaults(saved).lang, listening: saved.listening === "chrome" ? "chrome" : "computer", slow: saved.tinySlow || "" };
+}
+const wantsTiny = (now) => now.agreed && (now.listening !== "chrome" || noChrome(now.lang)) && now.slow !== "chrome";
+const micOpen = async () => (await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] })).length > 0;
+
+async function rememberSlow(slow) {
+  if (slow !== "steady" && slow !== "chrome") return;
+  const now = await listeningNow();
+  if ((now.listening === "chrome" && !noChrome(now.lang)) || now.slow === "chrome") return;
+  await chrome.storage.local.set({ tinySlow: slow });
+}
+
+// Opens the hidden page when a pack may be needed, so it downloads in the background.
+async function tellListening(why, fresh = false) {
+  try {
+    const now = await listeningNow();
+    if (wantsTiny(now)) await prepareMicrophone();
+    else if (!await micOpen()) return;
+    await chrome.runtime.sendMessage({ type: "tiny-news", now, why, fresh });
+  } catch { /* the next dictation tries again */ }
+}
+
+async function listeningStatus() {
+  const now = await listeningNow();
+  if (!wantsTiny(now)) return { next: "chrome", why: now.agreed && now.listening !== "chrome" ? "slow" : "" };
+  await prepareMicrophone();
+  return (await chrome.runtime.sendMessage({ type: "tiny-look", now })) || { next: "chrome" };
+}
+
+// One busy moment shouldn't count for good, so each start of the browser tries again.
+chrome.runtime.onStartup.addListener(async () => { await chrome.storage.local.remove("tinySlow").catch(() => {}); tellListening("start"); });
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local") return;
+  if (changes.listening && changes.listening.newValue !== "chrome") {
+    chrome.storage.local.remove("tinySlow").then(() => tellListening("change", true)).catch(() => {});
+  } else if (changes.agreed || changes.lang || changes.listening || changes.tinySlow) tellListening(changes.tinySlow ? "start" : "change");
+});

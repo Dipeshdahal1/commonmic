@@ -8,6 +8,8 @@ let mine = null;     // the saved languages: { lang, ui, english }
 let agreed = false;  // pressed "I agree" in the welcome steps
 let levels = null;   // open only while listening
 let checkFirst = true;   // off in settings means the text goes straight in
+let writeIn = "en";      // the language English speakers get
+let pickers = [];
 followTheme(document.documentElement);
 
 const askPage = (type) => chrome.tabs.sendMessage(tab.id, { type }, { frameId: 0 });
@@ -16,7 +18,7 @@ function show(state, working = "") {
   el("working").textContent = working;
   if (document.body.dataset.state === state) return;
   showState(document.body, state);
-  el("spoken-language").disabled = ["listening", "working", "check"].includes(state);
+  for (const picker of pickers) picker.disable(["listening", "working", "check"].includes(state));
   followVoice(state === "listening");
 }
 
@@ -36,6 +38,8 @@ async function fillWords() {
   const spoken = spokenOf(lang);
   document.documentElement.lang = ui;
   speakPage(document, ui);
+  if (writeInOf(lang, writeIn)) el("check-text").textContent = say("pressText", ui);
+  el("tips").hidden = spoken !== "en" && !SPOKEN[spoken].commands;
   el("promise").textContent = say(spoken === "en" ? "pressTextEn" : checkFirst ? "pressText" : "pressTextNow", ui);
   // The commands are said in the language you speak, so show them in that language.
   if (SPOKEN[spoken].commands) el("tips").querySelector("ul").replaceChildren(...SPOKEN[spoken].commands.map((text) => Object.assign(document.createElement("li"), { textContent: text, lang: spoken })));
@@ -48,6 +52,7 @@ async function refresh() {
   if (mic.state !== "granted") return show("need-mic");
   let page;
   try { page = await askPage("status"); } catch { /* no answer: Chrome keeps extensions off this page */ }
+  el("bring-back").hidden = !page?.canBringBack;
   if (!page) return show("cant-run");
   if (page.state === "starting") return show("working", say("micWait", mine.ui));
   if (page.state === "talking") return show("listening");
@@ -67,11 +72,17 @@ el("talk").onclick = async () => {
 };
 // Closing hands the page its focus back, so the text lands where you were typing.
 el("stop").onclick = async () => { await askPage("start-or-finish").catch(() => {}); window.close(); };
-el("spoken-language").onchange = async () => {
-  mine.lang = codeFor(el("spoken-language").value, mine.english);
+async function pickSpoken(id) {
+  mine.lang = codeFor(id, mine.english);
   await chrome.storage.local.set({ lang: mine.lang });
   location.reload();
-};
+}
+async function pickWriteIn(id) {
+  writeIn = id;
+  await chrome.storage.local.set({ writeIn });
+  await fillWords();
+}
+el("bring-back").onclick = async () => { await askPage("bring-back").catch(() => {}); window.close(); };
 el("allow").onclick = el("read").onclick = () => el("talk").click();
 el("theme").onclick = switchTheme;
 el("settings").onclick = () => { chrome.runtime.openOptionsPage(); window.close(); };
@@ -80,13 +91,18 @@ const showCount = (words = 0) => { el("spoken-count").textContent = words.toLoca
 chrome.storage.onChanged.addListener((changes) => { if (changes.wordsSpoken) showCount(changes.wordsSpoken.newValue); if (changes.agreed) agreed = changes.agreed.newValue === true; });
 
 (async () => {
-  const saved = await chrome.storage.local.get(["lang", "ui", "english", "wordsSpoken", "agreed", "checkFirst"]);
+  const saved = await chrome.storage.local.get(["lang", "ui", "english", "wordsSpoken", "agreed", "checkFirst", "writeIn"]);
+  writeIn = writeChoice(saved.writeIn);
   agreed = saved.agreed === true;
   checkFirst = saved.checkFirst ?? true;
   mine = withDefaults(saved);
   await chrome.storage.local.set(mine);
-  for (const id of READY) el("spoken-language").add(new Option(withBeta(id === "en" ? SPOKEN.en.own : `${SPOKEN[id].own} (${SPOKEN[id].english})`, codeFor(id, mine.english)), id));
-  el("spoken-language").value = spokenOf(mine.lang);
+  const spoken = spokenOf(mine.lang);
+  pickers = [makePicker(el("spoken-language"), { rows: speakRows(), value: spoken, ui: mine.ui, label: "speak-label", pick: pickSpoken })];
+  if (spoken === "en") {
+    el("write-row").hidden = false;
+    pickers.push(makePicker(el("write-in"), { rows: writeRows(), value: writeIn, ui: mine.ui, label: "write-label", pick: pickWriteIn }));
+  }
   drawBars(el("bars"));
   showCount(saved.wordsSpoken);
   await fillWords();

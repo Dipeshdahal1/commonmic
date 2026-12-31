@@ -19,7 +19,7 @@
       <h1 data-say="pitch"></h1>
       <p data-say="intro"></p>
       <p data-say="whichLanguage"></p>
-      <div class="languages" id="languages"></div>
+      <div class="choices"><div class="languages" id="languages"></div><div id="more"></div></div>
     </div>
     <div class="step" data-when="agree" hidden>
       <h1 data-say="agreeTitle"></h1>
@@ -33,14 +33,15 @@
     </div>
     <div class="step try" data-when="try try-listening try-working try-done try-failed" hidden>
       <h1 data-say="tryTitle"></h1>
-      <div><p data-say="trySay"></p><p class="sample" id="sample"></p></div>
+      <div id="try-sample"><p data-say="trySay"></p><p class="sample" id="sample"></p></div>
       <button class="talk" id="start" data-when="try try-failed" data-say-label="startTalking"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button>
       <button class="talk on" id="stop" data-when="try-listening" data-say-label="stopTalking" hidden><svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3" fill="currentColor" stroke="none"/></svg></button>
       <div class="bars" id="bars" data-when="try-listening" aria-hidden="true" hidden></div>
       <strong data-when="try try-failed" data-say="startTalking" aria-hidden="true"></strong>
       <strong class="live" data-when="try-listening" data-say="stopTalking" aria-hidden="true" hidden></strong>
+      <p class="result" data-when="try-listening try-working try-failed" id="heard" dir="auto" hidden></p>
       <p class="result" data-when="try-working" id="working" role="status" hidden></p>
-      <p class="result" data-when="try-done" id="result" role="status" hidden></p>
+      <p class="result" data-when="try-done" id="result" role="status" dir="ltr" hidden></p>
       <p class="small" data-when="try-done" id="try-note" hidden></p>
       <p class="problem" data-when="try-failed" id="try-problem" role="alert" hidden></p>
       <p data-when="try-done" hidden><span data-say="tryDone"></span> <span class="keys" id="keys"></span></p>
@@ -51,8 +52,9 @@
       <button class="button" id="allow" data-when="mic mic-blocked no-mic" data-say="allow" hidden></button>
       <button class="button" id="finish" data-when="try-done" data-say="finish" hidden></button></footer>
   </main>
-  <script src="words.js"></script>
   <script src="languages.js"></script>
+  <script src="words.js"></script>
+  <script src="picker.js"></script>
   <script src="server.js"></script>
   <script src="welcome.js"></script>
 </body>

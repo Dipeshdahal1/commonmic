@@ -6,10 +6,58 @@ chrome.runtime.onConnect.addListener((port) => {
   if (port.name === "level") return sendLevels(port);
   if (port.name !== "speech") return;
   current?.stopFor("Started in another tab");
-  current = listen(port);
+  current = choose(port);
 });
 
-function listen(port) {
+// Pick TinyASR or Chrome at "begin". Once listening has started, it never switches.
+function choose(port) {
+  let inner = null;
+  let began = false;
+  let over = false;
+  const send = (message) => { try { port.postMessage(message); } catch { /* the tab is gone */ } };
+  // Chrome can't help: get the pack ready for next time.
+  const wait = async (lang) => {
+    inner = null;
+    const done = await getReady(lang);
+    if (over) return;
+    over = true;
+    send(done === null ? { type: "problem", error: "language-not-supported", text: "" } : { type: "problem", error: "getting-ready", done, text: "" });
+  };
+  const useChrome = (lang) => {
+    if (over) return;
+    if (noChrome(lang)) return wait(lang);
+    inner = listen(port, { lang, unknown: tinyOf(lang) && (() => wait(lang)) });
+  };
+
+  async function pick(lang) {
+    let way = null;
+    let timer;
+    try {
+      way = await Promise.race([useTiny(lang), new Promise((resolve) => { timer = setTimeout(resolve, 3000, null); })]);
+    } catch { way = null; }
+    clearTimeout(timer);
+    if (over) return;
+    if (!way) return useChrome(lang);
+    try { inner = hearTiny(port, lang, way, () => useChrome(lang)); } catch { useChrome(lang); }
+  }
+
+  port.onMessage.addListener((message) => {
+    if (inner || over) return;
+    if (message.type === "begin" && !began) { began = true; pick(message.lang); }
+    if (message.type === "finish") { over = true; send({ type: "finished", text: "" }); }
+    if (message.type === "cancel") over = true;
+  });
+  port.onDisconnect.addListener(() => { over = true; });
+  return {
+    stopFor: (reason) => {
+      if (inner) return inner.stopFor(reason);
+      if (!over) send({ type: "problem", error: "taken-over", detail: reason, text: "" });
+      over = true;
+    },
+  };
+}
+
+function listen(port, start) {
   const Recognition = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
   const recognition = new Recognition();
   let finished = [];      // sentences the engine is sure about
@@ -44,6 +92,7 @@ function listen(port) {
   recognition.onerror = (event) => {
     if (event.error === "no-speech" || event.error === "aborted") return;
     if (event.error === "network" && ++failures < 3) return;    // onend tries again
+    if (event.error === "language-not-supported" && start?.unknown && !allWords()) { end(); return start.unknown(); }
     // Whatever was heard so far is still worth keeping.
     end({ type: "problem", error: event.error, text: allWords() });
   };
@@ -68,6 +117,7 @@ function listen(port) {
 
   const begin = (lang) => { recognition.lang = lang || navigator.language || "en-US"; if (state === "on") recognition.start(); };
   port.onMessage.addListener((message) => { if (message.type === "begin") begin(message.lang); });
+  if (start) begin(start.lang);
 
   return { stopFor: (reason) => end({ type: "problem", error: "taken-over", detail: reason, text: allWords() }) };
 }

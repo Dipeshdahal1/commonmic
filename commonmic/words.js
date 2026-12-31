@@ -9,10 +9,10 @@ const WORDS = {
     name: "{name}", welcome: "Welcome to {name}", settingsTitle: "{name} settings",
     dayNight: "Day or night look", stepLanguage: "Language", stepData: "Your data", stepMic: "Microphone", stepTry: "Try it",
     pitch: "Speak your language,\nwrite like a native",
-    intro: "Draft natural English emails, messages, and notes by voice in Spanish, Mandarin (beta), or Hindi (beta). Check and edit in the box before inserting into Chrome on your computer.",
+    intro: "Draft natural English emails, messages, and notes by voice, in the language you speak. Check and edit in the box before inserting into Chrome on your computer.",
     whichLanguage: "Which language do you speak?", next: "Next", back: "Back", setupIn: "Setup in",
     micTitle: "Let it hear you", micText: "Chrome will ask to use your microphone. Choose “Allow while visiting the site”. It only listens after you press start.",
-    privacy: "Chrome sends your voice to Google to turn it into text. That text goes to Anthropic’s Claude to be translated or cleaned up.",
+    privacy: "Your computer turns your voice into text. The first time, it downloads a language file (about 35 MB) from GitHub. Until that’s ready, or if it can’t run, Chrome sends your voice to Google. The text goes to Anthropic’s Claude to be translated or cleaned up.",
     agreeTitle: "Where your voice and words go", agreeList: "Any names and terms you save in Settings are sent along with the text.", agreeNothing: "It only listens after you press start. Nothing is sent unless you agree.", agree: "I agree", needAgree: "One thing before you start", needAgreeText: "See where your voice and words go", whyAgree: "Read where your voice and words go in the new tab, then start again.",
     allow: "Allow microphone", micBlocked: "Chrome is blocking the microphone. Click the icon to the left of the address bar, then allow the microphone.", noMic: "No microphone found. Plug one in, then try again.",
     tryTitle: "Try it now", trySay: "Press the button and say:", startTalking: "Start talking", stopTalking: "I’m done", tryDone: "That’s it! Now click in any text box and press", finish: "Finish",
@@ -35,14 +35,15 @@ const WORDS = {
     basics: "This one only has the basics.", partBasics: "Part of this only has the basics.", failedOther: "I couldn’t translate that", limitNetwork: "Your internet connection has used its free amount for today", nextMonth: "next month",
     whyOff: "AI is turned off in Settings.", whyNoKey: "Add your AI key in Settings.", whyRefused: "Your AI key was refused. Check it in Settings.", whyCredit: "Your AI account is out of credit.", whyBusy: "The AI is busy. Try again in a minute.",
     whyOffline: "Check your internet, then try again.", whyProblem: "The AI had a problem. Try again.", whyTooLong: "It’s too long for one go. Try a shorter part.", whyReload: "Reload this page, then try again.",
+    writeIn: "Write in", searchLanguages: "Search languages", checkFirst: "Check before you send. AI can make mistakes.", gettingReady: "Getting this language ready: {n}%. Try again in a minute.", youSaidEn: "You said",
   },
   zh: {
     dayNight: "日间或夜间外观", stepLanguage: "语言", stepData: "你的数据", stepMic: "麦克风", stepTry: "试一试",
     pitch: "说你的语言，\n写出自然英文",
-    intro: "用普通话（测试版）、西班牙语或印地语（测试版）口述，生成自然的英文邮件、消息和笔记。插入电脑版 Chrome 前，可在文本框中查看和修改。",
+    intro: "用你自己的语言口述，生成自然的英文邮件、消息和笔记。插入电脑版 Chrome 前，可在文本框中查看和修改。",
     whichLanguage: "你说哪种语言？", next: "下一步", back: "返回", setupIn: "设置语言",
     micTitle: "让它听到你的声音", micText: "Chrome 会请求使用麦克风，请点击“允许”。只有在你按下开始后，它才会听。",
-    privacy: "Chrome 会把你的声音发送给 Google 转成文字，再把文字发送给 Anthropic 的 Claude 进行翻译或整理。",
+    privacy: "你的电脑会把你的语音转成文字。第一次会从 GitHub 下载一个语言文件（约 35 MB）。在它准备好之前，或者运行不了时，Chrome 会把你的语音发给 Google。文字会发给 Anthropic 的 Claude 来翻译或整理。",
     agreeTitle: "你的声音和文字会发送到哪里", agreeList: "你在设置中保存的名字和词语，会和文字一起发送。", agreeNothing: "只有在你按下开始后，它才会听。你同意之前，不会发送任何内容。", agree: "我同意", needAgree: "开始前请先看一下", needAgreeText: "了解你的声音和文字会发送到哪里", whyAgree: "请在新标签页中了解你的声音和文字会发送到哪里，然后重新开始。",
     allow: "允许使用麦克风", micBlocked: "Chrome 阻止了麦克风。请点击地址栏左侧的图标，然后允许使用麦克风。", noMic: "没有找到麦克风。请接上麦克风后再试。",
     tryTitle: "现在试一试", trySay: "按下按钮，然后说：", startTalking: "开始说话", stopTalking: "说完了", tryDone: "成功了！以后点击任意输入框，然后按", finish: "完成",
@@ -65,14 +66,15 @@ const WORDS = {
     basics: "这次只做了基本整理。", partBasics: "其中一部分只做了基本整理。", failedOther: "无法翻译这段话", limitNetwork: "你的网络今天的免费次数已用完", nextMonth: "下个月",
     whyOff: "AI 已在设置中关闭。", whyNoKey: "请在设置中添加 AI 密钥。", whyRefused: "你的 AI 密钥无效，请在设置中检查。", whyCredit: "你的 AI 账户余额不足。", whyBusy: "AI 正忙，请稍后重试。",
     whyOffline: "请检查网络，然后重试。", whyProblem: "AI 出了问题，请重试。", whyTooLong: "内容太长，请分段说。", whyReload: "请刷新页面后重试。",
+    writeIn: "写成", searchLanguages: "搜索语言", checkFirst: "发送前请先检查。AI 可能会出错。", gettingReady: "正在准备该语言：{n}%。请过一分钟再试。", youSaidEn: "你说的是",
   },
   hi: {
     dayNight: "दिन या रात वाला रूप", stepLanguage: "भाषा", stepData: "आपका डेटा", stepMic: "माइक्रोफ़ोन", stepTry: "आज़माएँ",
     pitch: "अपनी भाषा में बोलें,\nस्वाभाविक अंग्रेज़ी लिखें",
-    intro: "हिंदी (बीटा), स्पेनिश या मंदारिन (बीटा) में बोलकर स्वाभाविक अंग्रेज़ी ईमेल, संदेश और नोट्स बनाएँ। कंप्यूटर पर Chrome में डालने से पहले बॉक्स में जाँचें और बदलें।",
+    intro: "अपनी भाषा में बोलकर स्वाभाविक अंग्रेज़ी ईमेल, संदेश और नोट्स बनाएँ। कंप्यूटर पर Chrome में डालने से पहले बॉक्स में जाँचें और बदलें।",
     whichLanguage: "आप कौन-सी भाषा बोलते हैं?", next: "आगे", back: "वापस", setupIn: "सेटअप की भाषा",
     micTitle: "माइक्रोफ़ोन चालू करें", micText: "Chrome माइक्रोफ़ोन की अनुमति माँगेगा। “अनुमति दें” पर क्लिक करें। यह तभी सुनता है जब आप शुरू करते हैं।",
-    privacy: "Chrome आपकी आवाज़ को टेक्स्ट में बदलने के लिए Google को भेजता है। फिर वह टेक्स्ट अनुवाद या सुधार के लिए Anthropic के Claude को जाता है।",
+    privacy: "आपका कंप्यूटर आपकी आवाज़ को टेक्स्ट में बदलता है। पहली बार, यह GitHub से एक भाषा फ़ाइल (लगभग 35 MB) डाउनलोड करता है। जब तक वह तैयार न हो, या अगर वह चल न पाए, Chrome आपकी आवाज़ Google को भेजता है। टेक्स्ट अनुवाद या सुधार के लिए Anthropic के Claude को जाता है।",
     agreeTitle: "आपकी आवाज़ और शब्द कहाँ जाते हैं", agreeList: "सेटिंग में सेव किए गए नाम और शब्द भी टेक्स्ट के साथ भेजे जाते हैं।", agreeNothing: "यह तभी सुनता है जब आप शुरू करते हैं। आपकी सहमति के बिना कुछ नहीं भेजा जाता।", agree: "मैं सहमत हूँ", needAgree: "शुरू करने से पहले एक बात", needAgreeText: "देखें कि आपकी आवाज़ और शब्द कहाँ जाते हैं", whyAgree: "नए टैब में पढ़ें कि आपकी आवाज़ और शब्द कहाँ जाते हैं, फिर दोबारा शुरू करें।",
     allow: "माइक्रोफ़ोन की अनुमति दें", micBlocked: "Chrome ने माइक्रोफ़ोन रोका हुआ है। पता बार के बाईं ओर वाले आइकन पर क्लिक करके अनुमति दें।", noMic: "कोई माइक्रोफ़ोन नहीं मिला। माइक्रोफ़ोन लगाकर फिर कोशिश करें।",
     tryTitle: "अभी आज़माएँ", trySay: "बटन दबाएँ और बोलें:", startTalking: "बोलना शुरू करें", stopTalking: "हो गया", tryDone: "बस इतना ही! अब किसी भी टेक्स्ट बॉक्स में क्लिक करें और दबाएँ", finish: "पूरा करें",
@@ -95,14 +97,15 @@ const WORDS = {
     basics: "इस बार सिर्फ़ बुनियादी सुधार हुआ है।", partBasics: "इसके कुछ हिस्से में सिर्फ़ बुनियादी सुधार हुआ है।", failedOther: "इसका अनुवाद नहीं हो पाया", limitNetwork: "आपके इंटरनेट कनेक्शन की आज की मुफ़्त सीमा पूरी हो गई", nextMonth: "अगले महीने",
     whyOff: "सेटिंग में AI बंद है।", whyNoKey: "सेटिंग में अपनी AI कुंजी जोड़ें।", whyRefused: "आपकी AI कुंजी नहीं चली। उसे सेटिंग में जाँचें।", whyCredit: "आपके AI अकाउंट का क्रेडिट खत्म हो गया है।", whyBusy: "AI अभी व्यस्त है। एक मिनट बाद फिर कोशिश करें।",
     whyOffline: "इंटरनेट जाँचें और फिर कोशिश करें।", whyProblem: "AI में कोई दिक्कत आ गई। फिर कोशिश करें।", whyTooLong: "एक बार के लिए यह बहुत लंबा है। छोटा हिस्सा आज़माएँ।", whyReload: "यह पेज फिर से लोड करके दोबारा कोशिश करें।",
+    writeIn: "इसमें लिखें", searchLanguages: "भाषा खोजें", checkFirst: "भेजने से पहले जांच लें। AI गलती कर सकता है।", gettingReady: "यह भाषा तैयार हो रही है: {n}%। एक मिनट में फिर कोशिश करें।", youSaidEn: "आपने कहा",
   },
   es: {
     dayNight: "Aspecto de día o de noche", stepLanguage: "Idioma", stepData: "Tus datos", stepMic: "Micrófono", stepTry: "Pruébalo",
     pitch: "Habla tu idioma,\nescribe como un nativo",
-    intro: "Redacta correos, mensajes y notas en inglés natural hablando en español, mandarín (beta) o hindi (beta). Revisa y edita en el cuadro antes de insertar en Chrome en tu computadora.",
+    intro: "Redacta correos, mensajes y notas en inglés natural hablando en tu idioma. Revisa y edita en el cuadro antes de insertar en Chrome en tu computadora.",
     whichLanguage: "¿Qué idioma hablas?", next: "Siguiente", back: "Atrás", setupIn: "Configurar en",
     micTitle: "Deja que te escuche", micText: "Chrome te pedirá usar el micrófono. Haz clic en Permitir. Solo escucha después de que pulses empezar.",
-    privacy: "Chrome envía tu voz a Google para convertirla en texto. Ese texto va a Claude, de Anthropic, para traducirlo o corregirlo.",
+    privacy: "Tu computadora convierte tu voz en texto. La primera vez, descarga un archivo de idioma (unos 35 MB) de GitHub. Hasta que esté listo, o si no puede funcionar, Chrome envía tu voz a Google. El texto va a Claude, de Anthropic, para traducirlo o corregirlo.",
     agreeTitle: "Adónde van tu voz y tus palabras", agreeList: "Los nombres y términos que guardes en Ajustes se envían junto con el texto.", agreeNothing: "Solo escucha después de que pulses empezar. No se envía nada si no aceptas.", agree: "Acepto", needAgree: "Una cosa antes de empezar", needAgreeText: "Mira adónde van tu voz y tus palabras", whyAgree: "Lee en la pestaña nueva adónde van tu voz y tus palabras, y empieza otra vez.",
     allow: "Permitir micrófono", micBlocked: "Chrome está bloqueando el micrófono. Haz clic en el icono a la izquierda de la barra de direcciones y permite el micrófono.", noMic: "No se encontró ningún micrófono. Conecta uno e inténtalo de nuevo.",
     tryTitle: "Pruébalo ahora", trySay: "Pulsa el botón y di:", startTalking: "Empezar a hablar", stopTalking: "Ya terminé", tryDone: "¡Listo! Ahora haz clic en cualquier cuadro de texto y pulsa", finish: "Terminar",
@@ -125,15 +128,22 @@ const WORDS = {
     basics: "Esta solo tiene lo básico.", partBasics: "Una parte solo tiene lo básico.", failedOther: "No pude traducir eso", limitNetwork: "Tu conexión a internet ya usó su cantidad gratis de hoy", nextMonth: "el próximo mes",
     whyOff: "La IA está desactivada en Ajustes.", whyNoKey: "Agrega tu clave de IA en Ajustes.", whyRefused: "Tu clave de IA fue rechazada. Revísala en Ajustes.", whyCredit: "Tu cuenta de IA se quedó sin crédito.", whyBusy: "La IA está ocupada. Inténtalo de nuevo en un minuto.",
     whyOffline: "Revisa tu internet e inténtalo de nuevo.", whyProblem: "La IA tuvo un problema. Inténtalo de nuevo.", whyTooLong: "Es demasiado largo para hacerlo de una vez. Prueba con una parte más corta.", whyReload: "Recarga esta página e inténtalo de nuevo.",
+    writeIn: "Escribir en", searchLanguages: "Buscar idiomas", checkFirst: "Revísalo antes de enviar. La IA puede equivocarse.", gettingReady: "Preparando este idioma: {n}%. Prueba en un minuto.", youSaidEn: "Dijiste",
   },
 };
 // The languages people can speak, in the order shown. "en" means clean-up only, no translation.
-const SPOKEN = {
+// Only these four have samples and commands. The rest come from languages.js, which web pages don't load.
+const FIRST_FOUR = {
   zh: { own: "中文", english: "Mandarin", code: "cmn-Hans-CN", sample: "作业能不能晚两天交？", commands: ["“另起一段”", "“换行”", "“不对”，再说正确的"], result: "Could I turn in the assignment two days late?" },
   hi: { own: "हिन्दी", english: "Hindi", code: "hi-IN", sample: "क्या असाइनमेंट दो दिन देर से जमा हो सकता है?", commands: ["“नया पैराग्राफ”", "“नई लाइन”", "“नहीं”, फिर सही शब्द"], result: "Can the assignment be turned in two days late?" },
   es: { own: "Español", english: "Spanish", code: "es-US", sample: "¿Puedo entregar la tarea dos días tarde?", commands: ["“Punto y aparte”", "“Nueva línea”", "“No, perdón”, y luego la palabra correcta"], result: "Can I turn in the assignment two days late?" },
   en: { own: "English", english: "Clean-up", code: "en-US", sample: "Um, could I turn it in Monday, no wait, Tuesday?", result: "Could I turn it in Tuesday?" },
 };
+const SPOKEN = typeof LANGUAGES === "undefined" ? FIRST_FOUR : Object.fromEntries(CAN_SPEAK.map((id) => {
+  const code = codeFor(id, "en-US");
+  const { own, english, rtl = false } = LANGUAGES[code];
+  return [id, { ...FIRST_FOUR[id], own, english, code, rtl }];
+}));
 function say(key, ui = "en", fill = {}) {
   const text = WORDS[ui]?.[key] ?? WORDS.en[key] ?? key;
   return text.replace(/\{(\w+)\}/g, (all, name) => ({ name: NAME, ...fill })[name] ?? all);
