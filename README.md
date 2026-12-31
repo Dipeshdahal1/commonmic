@@ -61,11 +61,13 @@ Chrome sends your voice to Google to turn it into text. Claude writes the Englis
 
 ## Try the test version
 
-0.7.0 is a test version. 0.6.0 stays the normal download. Your computer turns your voice into text once the language file is ready. Until then, or if it can't run, Chrome sends your voice to Google.
+0.8.0 is a test version. 0.6.0 stays the normal download. Problems are likely.
 
-Languages: English, Spanish, Mandarin (beta) and Hindi (beta). Problems are likely.
+- **66 more languages to speak, in beta.** French, Arabic, Korean, Portuguese and more, with a search to find yours.
+- **Write in another language.** Speak English and get it written in one of 20 languages (beta).
+- **Your computer does the listening.** This starts once the language file is ready. Until then, or if it can't run, Chrome sends your voice to Google.
 
-[Get 0.7.0](../../releases/tag/v0.7.0)
+[Get 0.8.0](../../releases/tag/v0.8.0)
 
 ## Where your words go
 
