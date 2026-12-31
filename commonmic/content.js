@@ -5,7 +5,7 @@
 
   let session = null;      // the dictation in progress
   let hideTimer = null;
-  let bringBack = null;    // undoes the last throw-away or cancel
+  let bringBack = null;    // undoes the last throw-away or cancel. Kept until you talk again, the popup has a button for it
 
   // ---------------------------------------------------------------- the box
   // Its look comes from box.html, box.css and look.css. background.js hands them over as VoiceLook.
@@ -43,7 +43,12 @@
   $("cancel").onclick = () => cancel();
   $("put-in").onclick = () => putIn();
   $("discard").onclick = () => throwAway();
-  $("bring-back").onclick = () => bringBack?.();
+  function bringItBack() {
+    const back = bringBack;
+    bringBack = null;
+    if (!session) back?.();
+  }
+  $("bring-back").onclick = bringItBack;
   $("settings-check").onclick = $("settings-failed").onclick = openSettings;
   for (const id of ["close", "close-unclear", "close-failed", "close-limit"]) $(id).onclick = () => hide();
 
@@ -65,7 +70,7 @@
     if (after) hideTimer = setTimeout(hide, after);
     else {
       box.hidden = true;
-      for (const id of ["live", "said", "heard"]) $(id).textContent = "";
+      for (const id of ["live", "said", "said-en", "heard"]) $(id).textContent = "";
       $("text").value = "";
     }
   }
@@ -117,7 +122,9 @@
     if (ready?.needsAgreement) { session = null; return problem(say("whyAgree", ui)); }
     if (ready?.needsPermission) { session = null; return problem(say("allowMicFirst", ui)); }
     if (!ready?.ok) { session = null; return problem(say("micFailed", ui)); }
+    bringBack = null;                         // talking again: the last thrown-away words are gone for good
     mine.translating = ready.translating;
+    mine.to = ready.to;
 
     const { lang } = await chrome.storage.local.get("lang");
     if (session !== mine) return;
@@ -139,13 +146,14 @@
     if (message.type === "problem") wrapUp(message.text, micProblem(message));
   }
 
-  function micProblem({ error }) {
+  function micProblem({ error, done }) {
     if (error === "not-allowed" || error === "service-not-allowed") {
       chrome.runtime.sendMessage({ type: "ask-microphone" });
       return say("allowMicFirst", ui);
     }
     if (error === "audio-capture") return say("noMic", ui);
     if (error === "network") return say("speechOffline", ui);
+    if (error === "getting-ready") return say("gettingReady", ui, { n: done });
     if (error === "language-not-supported") return say("noSuchLanguage", ui);
     return say(error === "taken-over" ? "otherTab" : "micStopped", ui);
   }
@@ -160,18 +168,18 @@
 
   function cancel() {
     if (!session) return;
-    const { heard, target, translating } = session;
+    const { heard, target, translating, to } = session;
     try { session.port?.postMessage({ type: "cancel" }); session.port?.disconnect(); } catch { /* already closed */ }
     session = null;
     // Esc is easy to hit by accident, so what you said can still be saved.
-    const back = heard.trim() && (() => { session = { state: "cleaning", target, translating, heard, port: null }; wrapUp(heard); });
+    const back = heard.trim() && (() => { session = { state: "cleaning", target, translating, to, heard, port: null }; wrapUp(heard); });
     if (!back) { followVoice(false); return hide(); }
     bringBack = back;
     show("discarded");
     hide(20000);
   }
 
-  const working = ({ translating }) => show("working", { working: say(translating ? "working" : "workingEn", ui) });
+  const working = ({ translating, to }) => show("working", { working: say(translating && !to ? "working" : "workingEn", ui) });
 
   // "why" says what stopped the microphone, if something did. What was heard is still worth keeping.
   async function wrapUp(raw, why = "") {
@@ -199,7 +207,7 @@
   // Nothing goes in the page by itself, because the words aren't English yet. They stay here to use again.
   function couldNotTranslate(mine, raw, { failed, limit }) {
     session = null;
-    const { target, translating } = mine;
+    const { target, translating, to } = mine;
     if (failed === "unclear") {
       show("unclear", { heard: raw });
       $("say-again").onclick = () => { VoiceInsert.focus(target); start(); };
@@ -215,7 +223,7 @@
     show("failed", { heard: raw, ...(failed !== "Offline" && { "failed-title": say("failedOther", ui), "failed-text": say(`why${failed}`, ui) }) });
     $("settings-failed").hidden = !fixedInSettings(failed);
     copyButton("copy-failed", raw);
-    $("try-again").onclick = () => { session = { state: "cleaning", target, translating, heard: raw, port: null }; wrapUp(raw); };
+    $("try-again").onclick = () => { session = { state: "cleaning", target, translating, to, heard: raw, port: null }; wrapUp(raw); };
   }
   const fixedInSettings = (why) => ["Off", "NoKey", "Refused"].includes(why);
 
@@ -225,10 +233,15 @@
     if (usable(now)) mine.target = now;       // the cursor may have moved while you were talking
     Object.assign(mine, { state: "reviewing", draft });
     session = mine;
-    show("check", { said: draft.raw, note: noteFor(draft) });
-    box.querySelector(".said").hidden = !draft.result.translated;
+    const { to } = draft.result;
+    show("check", { said: draft.raw, "said-en": to ? draft.raw : "", note: noteFor(draft) });
+    box.querySelector(".said").hidden = !draft.result.translated || Boolean(to);
+    $("wrote").hidden = !to;
     $("settings-check").hidden = !fixedInSettings(draft.result.why);
     const text = $("text");
+    // English stays left to right. Other languages follow their own letters.
+    text.dir = to || (mine.translating && !draft.result.translated) ? "auto" : "ltr";
+    if (to) text.lang = to; else text.removeAttribute("lang");
     text.value = draft.result.text;
     text.focus();
     text.setSelectionRange(text.value.length, text.value.length);
@@ -285,7 +298,8 @@
 
   chrome.runtime.onMessage.addListener((message, sender, respond) => {
     if (message.type === "start-or-finish") startOrFinish();
-    if (message.type === "status") respond({ state: !session ? "idle" : session.state === "talking" && !session.port ? "starting" : session.state, heard: session?.heard || "", target: VoiceInsert.findTarget().kind });
+    if (message.type === "bring-back") bringItBack();
+    if (message.type === "status") respond({ state: !session ? "idle" : session.state === "talking" && !session.port ? "starting" : session.state, heard: session?.heard || "", canBringBack: !session && Boolean(bringBack), target: VoiceInsert.findTarget().kind });
   });
   const useLanguage = (saved) => { ui = saved || "en"; box.lang = ui; };
   chrome.storage.local.get("ui").then((saved) => useLanguage(saved.ui));

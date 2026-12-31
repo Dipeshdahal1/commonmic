@@ -7,7 +7,7 @@
 .badge { padding: 3px 9px; border-radius: 99px; background: var(--main-tint); color: var(--main); font-size: 13px; font-weight: 600; }
 .badge.on { background: var(--live-tint); color: var(--live); }
 .hearing { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 12px 14px; border-radius: 14px; background: var(--live-tint); }
-.hearing p { max-height: 4.5em; overflow-y: auto; overflow-wrap: anywhere; }
+.hearing p { flex: 1; min-width: 0; max-height: 4.5em; overflow-y: auto; overflow-wrap: anywhere; }
 .notice { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--subtle); }
 .notice > svg { color: var(--main); }
 .notice > strong { flex: 1; }
@@ -19,6 +19,9 @@
 .said b { color: var(--ink); font-weight: 600; }
 .heard { color: var(--ink); white-space: pre-wrap; }
 .note { font-size: 15px; color: var(--soft); }
+.wrote { display: grid; gap: 8px; }
+.said.small { padding: 6px 12px; font-size: 13px; max-height: 6em; }
+.said.small b { margin-right: 4px; }
 .note:empty, .hearing p:empty { display: none; }
 .actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .actions .first { margin-right: auto; }

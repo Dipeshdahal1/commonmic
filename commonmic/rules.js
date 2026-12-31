@@ -170,11 +170,15 @@
     return ratio >= 0.1 && ratio < 0.5 && own >= 0.8 ? out : null;
   }
 
+  // Chinese, Japanese and Thai are written without spaces between words.
+  const JOINED = "[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Thai}ー\\u3000-\\u303f\\uff00-\\uffef]";
+  const joinedEnd = new RegExp(`${JOINED}$`, "u"), joinedStart = new RegExp(`^${JOINED}`, "u");
+
   // Add a space on either side when the new text would run into what is already there.
   function fitToCursor(text, before, after = "") {
     if (!text) return text;
-    const runsOnFrom = before && !/[\s([{“‘/@#]$/.test(before) && !/^[\n\t,.!?;:]/.test(text);
-    const runsInto = /^[\p{L}\p{N}]/u.test(after) && !/\s$/.test(text);
+    const runsOnFrom = before && !/[\s([{“‘/@#«]$/.test(before) && !/^[\n\t,.!?;:،؛؟۔।]/.test(text) && !(joinedEnd.test(before) && joinedStart.test(text));
+    const runsInto = /^[\p{L}\p{N}]/u.test(after) && !/\s$/.test(text) && !(joinedEnd.test(text) && joinedStart.test(after));
     return (runsOnFrom ? " " : "") + text + (runsInto ? " " : "");
   }
 

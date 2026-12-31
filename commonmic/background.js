@@ -1,5 +1,6 @@
 // Runs when you press the shortcut or use the popup, and does the AI cleanup.
-importScripts("vendor/anthropic.js", "rules.js", "server.js", "languages.js", "prompt.js", "cleanup.js");
+importScripts("vendor/anthropic.js", "rules.js", "server.js", "languages.js", "prompt.js", "keybox.js", "cleanup.js");
+KeyBox.get().catch(() => {});   // moves a key saved by an older version
 
 // Nobody's voice or text goes anywhere until they press "I agree" in the welcome steps. Both places that send check this.
 const hasAgreed = async () => (await chrome.storage.local.get("agreed")).agreed === true;
@@ -51,8 +52,9 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       const { state } = await navigator.permissions.query({ name: "microphone" });
       if (state !== "granted") { await openWelcome("mic"); return respond({ ok: false, needsPermission: true }); }
       await prepareMicrophone();
-      const { lang } = await chrome.storage.local.get("lang");
-      respond({ ok: true, translating: Boolean(LANGUAGES[lang]?.from) });
+      const { lang, writeIn } = await chrome.storage.local.get(["lang", "writeIn"]);
+      const to = writeInOf(lang, writeIn);
+      respond({ ok: true, translating: Boolean(LANGUAGES[lang]?.from || to), to });
     })().catch((error) => respond({ ok: false, error: String(error) }));
     return true;   // the answer comes later
   }
@@ -101,13 +103,13 @@ async function listeningNow() {
   const saved = await chrome.storage.local.get(["agreed", "lang", "ui", "english", "listening", "tinySlow"]);
   return { agreed: saved.agreed === true, lang: withDefaults(saved).lang, listening: saved.listening === "chrome" ? "chrome" : "computer", slow: saved.tinySlow || "" };
 }
-const wantsTiny = (now) => now.agreed && now.listening !== "chrome" && now.slow !== "chrome";
+const wantsTiny = (now) => now.agreed && (now.listening !== "chrome" || noChrome(now.lang)) && now.slow !== "chrome";
 const micOpen = async () => (await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] })).length > 0;
 
 async function rememberSlow(slow) {
   if (slow !== "steady" && slow !== "chrome") return;
   const now = await listeningNow();
-  if (now.listening === "chrome" || now.slow === "chrome") return;
+  if ((now.listening === "chrome" && !noChrome(now.lang)) || now.slow === "chrome") return;
   await chrome.storage.local.set({ tinySlow: slow });
 }
 

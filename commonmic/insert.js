@@ -3,7 +3,7 @@
   if (globalThis.VoiceInsert) return;
 
   const TEXT_INPUTS = ["text", "search", "url", "tel", "email", ""];
-  let docsFollowsOn = false;     // true while the Google Docs cursor sits right after our last text
+  let docsFollowsOn = "";        // the last letter we put in, while the Google Docs cursor sits right after it
 
   // Google Docs draws its page itself and listens for typing in a small hidden frame.
   function docsTarget() {
@@ -42,7 +42,7 @@
 
   // The text on each side of the cursor: [before, after]. Google Docs doesn't let us read it.
   function around({ kind, el }) {
-    if (kind === "docs") return [docsFollowsOn ? "x" : "", ""];
+    if (kind === "docs") return [docsFollowsOn, ""];
     if (kind === "field") {
       const end = el.value.length;
       return [el.value.slice(0, el.selectionStart ?? end), el.value.slice(el.selectionEnd ?? end)];
@@ -86,7 +86,7 @@
     if (kind === "docs") {
       focus(target);
       const took = paste(el, VoiceRules.fitToCursor(text, ...around(target)));
-      docsFollowsOn = took && !text.endsWith("\n");
+      docsFollowsOn = took && !text.endsWith("\n") ? (/[\u0e00-\u0e7f\u3000-\u9fff\uff00-\uffef]$/.test(text) ? text.at(-1) : "x") : "";
       return took;
     }
     // The cursor may have been lost if the page's focus moved: put it back where talking began.
@@ -108,7 +108,7 @@
 
   // Once you type or click in Google Docs yourself, the cursor may be anywhere.
   function watchDocs() {
-    const moved = (event) => { if (event.isTrusted) docsFollowsOn = false; };
+    const moved = (event) => { if (event.isTrusted) docsFollowsOn = ""; };
     const isShortcutKey = (event) => ["Alt", "Shift", "Control", "Meta"].includes(event.key) || event.altKey;
     docsTarget()?.ownerDocument.addEventListener("keydown", (event) => { if (!isShortcutKey(event)) moved(event); }, true);
     document.addEventListener("mousedown", (event) => { if (!event.target.closest?.("voice-draft")) moved(event); }, true);

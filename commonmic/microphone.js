@@ -15,7 +15,19 @@ function choose(port) {
   let began = false;
   let over = false;
   const send = (message) => { try { port.postMessage(message); } catch { /* the tab is gone */ } };
-  const useChrome = (lang) => { if (!over) inner = listen(port, { lang }); };
+  // Chrome can't help: get the pack ready for next time.
+  const wait = async (lang) => {
+    inner = null;
+    const done = await getReady(lang);
+    if (over) return;
+    over = true;
+    send(done === null ? { type: "problem", error: "language-not-supported", text: "" } : { type: "problem", error: "getting-ready", done, text: "" });
+  };
+  const useChrome = (lang) => {
+    if (over) return;
+    if (noChrome(lang)) return wait(lang);
+    inner = listen(port, { lang, unknown: tinyOf(lang) && (() => wait(lang)) });
+  };
 
   async function pick(lang) {
     let way = null;
@@ -80,6 +92,7 @@ function listen(port, start) {
   recognition.onerror = (event) => {
     if (event.error === "no-speech" || event.error === "aborted") return;
     if (event.error === "network" && ++failures < 3) return;    // onend tries again
+    if (event.error === "language-not-supported" && start?.unknown && !allWords()) { end(); return start.unknown(); }
     // Whatever was heard so far is still worth keeping.
     end({ type: "problem", error: event.error, text: allWords() });
   };

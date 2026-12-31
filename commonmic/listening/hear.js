@@ -107,6 +107,9 @@ function openEngine(info) {
   return mine.over;
 }
 
+// The pack a dictation is using, so files.js never removes it.
+function tinyBusy() { return owner?.id ?? null; }
+
 // Settings changed: let go of a pack nobody needs now.
 function tinyNews(now) {
   if (owner) return;
@@ -131,7 +134,7 @@ const loud = (part) => {
 function hearTiny(port, lang, way, fallback) {
   const info = tinyOf(lang);
   if (!info) throw new Error("language");
-  const me = {};
+  const me = { id: info.id };
   let state = "starting";    // -> "on" -> "finishing" -> "off"
   let words = "";
   let stream = null;

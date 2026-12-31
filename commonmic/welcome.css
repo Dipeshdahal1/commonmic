@@ -22,7 +22,12 @@ p { margin: 0; color: var(--soft); }
 .languages button { min-height: 64px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; border: 1.5px solid var(--edge); border-radius: 14px; background: var(--card); color: var(--soft); font-size: 13px; line-height: 1.4; }
 .languages button b { display: block; font-size: 17px; color: var(--ink); }
 .languages button:hover { background: var(--subtle); }
-.languages button[aria-pressed=true] { background: var(--main-tint); border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); }
+.languages button[aria-pressed=true], #more .pick.chosen { background: var(--main-tint); border-color: var(--main); box-shadow: inset 0 0 0 1px var(--main); }
+.choices { display: grid; gap: 10px; }
+#more .pick { min-height: 56px; padding: 10px 16px 10px 14px; border-radius: 14px; font-size: 17px; }
+#heard { text-align: start; max-height: 8em; overflow-y: auto; }
+#heard:empty { display: none; }
+#result[dir=auto] { text-align: start; }
 .facts { margin: 0; padding: 18px 20px; display: grid; gap: 14px; list-style: none; border: 1px solid var(--line); border-radius: 16px; background: var(--subtle); }
 .facts li { display: flex; gap: 12px; }
 .facts svg { color: var(--main); }

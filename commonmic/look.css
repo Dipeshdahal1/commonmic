@@ -55,6 +55,27 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 kbd { font: 600 12px/1.5 var(--font); padding: 2px 6px; border-radius: 6px; background: var(--subtle); color: var(--ink); border: 1px solid var(--line); }
 .beta { flex-shrink: 0; padding: 2px 7px; border: 1px solid var(--line); border-radius: 99px; background: var(--subtle); color: var(--soft); font: 700 11px/1.5 var(--font); }
 
+/* The language picker (picker.js) */
+.picker { position: relative; min-width: 0; }
+.picker .pick { width: 100%; min-height: 44px; padding: 6px 12px; display: flex; align-items: center; gap: 8px; text-align: left; border: 1.5px solid var(--edge); border-radius: 12px; background: var(--card); color: var(--ink); }
+.picker .pick::after { content: ""; flex-shrink: 0; width: 8px; height: 8px; margin: 0 2px 4px auto; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.picker .pick[aria-expanded=true]::after { margin-bottom: -4px; transform: rotate(225deg); }
+.picker .pick:hover { background: var(--subtle); }
+.picker .pick:disabled { opacity: .6; cursor: default; }
+.picker .names { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.picker .names b { font-weight: 600; color: var(--ink); }
+.picker .names span { color: var(--soft); font-size: 13px; font-weight: 400; }
+.pick-panel { margin-top: 6px; padding: 8px; border: 1px solid var(--edge); border-radius: 14px; background: var(--card); color: var(--ink); font-weight: 400; box-shadow: var(--shadow); }
+.pick-panel input { width: 100%; min-height: 42px; padding: 8px 12px; border: 1.5px solid var(--edge); border-radius: 10px; background: var(--card); color: var(--ink); font-size: 16px; }
+.pick-panel input::placeholder { color: var(--soft); }
+.pick-panel input:focus-visible { outline-offset: 0; outline-width: 2px; }
+.pick-panel ul { position: relative; max-height: 280px; overflow-y: auto; margin: 6px 0 0; padding: 0; list-style: none; }
+.pick-panel ul:empty { margin: 0; }
+.pick-panel li { min-height: 40px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; border-radius: 10px; cursor: pointer; font-size: 15px; line-height: 1.4; }
+.pick-panel li:hover { background: var(--subtle); }
+.pick-panel li.at { background: var(--main-tint); box-shadow: inset 0 0 0 1.5px var(--main); }
+.pick-panel li[aria-selected=true] b { color: var(--main); font-weight: 800; }
+
 /* Voice bars. Set --level from 0 (silent) to 1 (loud) on .bars, about 10 times a second. Nothing else moves while you talk. */
 .bars { --level: 0; display: flex; gap: 5px; align-items: center; justify-content: center; height: 24px; color: var(--live); flex-shrink: 0; }
 .bars i { width: 4px; height: 100%; border-radius: 2px; background: currentColor; transform: scaleY(calc(.2 + .8 * var(--level) * var(--h))); transition: transform .12s linear; }

@@ -7,13 +7,16 @@ for (const part of document.querySelectorAll(".free")) part.hidden = !FREE_SERVE
 for (const part of document.querySelectorAll(".own")) part.hidden = Boolean(FREE_SERVER);
 
 async function load() {
-  const saved = await chrome.storage.local.get(["apiKey", "useAI", "checkFirst", "lang", "ui", "english", "dictionary", "spending", "theme"]);
+  const saved = await chrome.storage.local.get(["useAI", "checkFirst", "lang", "ui", "english", "dictionary", "spending", "theme", "writeIn"]);
   showTheme(saved.theme);
   const { lang, ui } = withDefaults(saved);
-  el("key").value = saved.apiKey || "";
+  el("key").value = await KeyBox.get().catch(() => "");
   el("use-ai").checked = saved.useAI ?? true;
   el("check-first").checked = saved.checkFirst ?? true;
-  for (const [code, { name }] of Object.entries(LANGUAGES)) el("lang").add(new Option(withBeta(name, code), code, false, code === lang));
+  const rows = Object.entries(LANGUAGES).map(([code, { name, from, own, english }]) => ({ value: code, own: from ? own : name, english, more: alsoCalled(from), lang: spokenOf(code), beta: isBeta(code) }));
+  makePicker(el("lang"), { rows, value: lang, label: "lang-label", pick: pickLang });
+  makePicker(el("write-in"), { rows: writeRows(), value: writeChoice(saved.writeIn), label: "write-label", pick: (writeIn) => save({ writeIn }) });
+  el("write-row").hidden = spokenOf(lang) !== "en";
   for (const id of READY) el("ui").add(new Option(VoiceWords.SPOKEN[id].own, id, false, id === ui));
   el("dictionary").value = saved.dictionary || "";
   showSpending(saved.spending);
@@ -41,10 +44,13 @@ el("show-key").onclick = () => {
   el("show-key").textContent = hidden ? "Hide" : "Show";
   el("show-key").ariaPressed = String(hidden);
 };
-el("key").oninput = () => save({ apiKey: el("key").value.trim() });
+el("key").oninput = async () => { await KeyBox.set(el("key").value.trim()); await save({}); };
 el("use-ai").onchange = () => save({ useAI: el("use-ai").checked });
 el("check-first").onchange = () => save({ checkFirst: el("check-first").checked });
-el("lang").onchange = () => save({ lang: el("lang").value, ...(spokenOf(el("lang").value) === "en" && { english: el("lang").value }) });
+function pickLang(lang) {
+  el("write-row").hidden = spokenOf(lang) !== "en";
+  save({ lang, ...(spokenOf(lang) === "en" && { english: lang }) });
+}
 el("ui").onchange = () => save({ ui: el("ui").value });
 el("welcome").onclick = () => chrome.tabs.create({ url: "welcome.html" });
 el("dictionary").oninput = () => save({ dictionary: el("dictionary").value });
@@ -58,8 +64,13 @@ async function showListening() {
   const turn = ++looking;
   busyLooking = true;
   const now = await chrome.runtime.sendMessage({ type: "tiny-status" }).catch(() => null) || { next: "chrome" };
+  const { lang, agreed } = await chrome.storage.local.get(["lang", "agreed"]);
   if (turn !== looking) return;
   busyLooking = false;
+  if (agreed === true && noChrome(lang) && now.next !== "computer") {
+    el("listening-now").textContent = now.done != null ? VoiceWords.say("gettingReady", "en", { n: now.done }) : VoiceWords.say("noSuchLanguage", "en");
+    return;
+  }
   let line = now.next === "computer" ? "Next dictation: on this computer." : "Next dictation: Chrome's listening.";
   if (now.next === "computer" && now.slow) line = "Next dictation: on this computer, with words showing a few at a time.";
   if (now.done != null) line += ` Downloading the language pack: ${now.done}% done.`;
