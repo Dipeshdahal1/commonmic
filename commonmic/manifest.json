@@ -3,7 +3,7 @@
   "name": "__MSG_name__",
   "short_name": "CommonMic",
   "default_locale": "en",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "__MSG_summary__",
   "minimum_chrome_version": "123",
   "permissions": [
