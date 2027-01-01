@@ -8,7 +8,8 @@
   <p><strong>Speak your language, write like a native</strong></p>
   <p>Write English for friends, school, and work.</p>
   <p>
-    <a href="../../releases/latest"><strong>Download for Chrome (zip)</strong></a>
+    <a href="https://chromewebstore.google.com/detail/commonmic-speak-your-lang/eccpolpddogddbingocbgndpdkdlmnei"><strong>Add to Chrome</strong></a>
+    · <a href="../../releases/latest">Newest version (zip)</a>
     · <a href="#install">Install</a>
     · <a href="#where-your-words-go">Privacy</a>
   </p>
@@ -68,6 +69,10 @@ Your computer turns your voice into text once the language file is ready. Until 
 
 ## Install
 
+**From the Chrome Web Store:** [add CommonMic to Chrome](https://chromewebstore.google.com/detail/commonmic-speak-your-lang/eccpolpddogddbingocbgndpdkdlmnei). It updates by itself. It's an older version until Google approves the update.
+
+**Newest version, by zip:**
+
 1. [Download the zip](../../releases/latest) and unzip it.
 2. Keep the `commonmic` folder somewhere permanent, like Documents.
 3. Open `chrome://extensions` and turn on **Developer mode** (top right).
@@ -83,7 +88,7 @@ CommonMic asks before it sends anything, and it only listens after you start. Yo
 <details>
 <summary>Good to know &amp; license</summary>
 
-- It doesn't update by itself. Download the new zip when there is one. A Chrome store version is coming.
+- The zip version doesn't update by itself. Download the new zip when there is one.
 - Keep the folder. Deleting it stops CommonMic.
 - Each language needs its own file, about 35 to 50 MB. It downloads once, and the last three stay saved.
 - Doesn't work on Chrome's own pages.
